@@ -1,9 +1,9 @@
-# Build main.tex with pdflatex. Intermediate files go to build/, the PDF to the project root.
+# Build final.tex with pdflatex. Intermediate files go to build/, the PDF to the project root.
 $ErrorActionPreference = 'Stop'
 
 $Root = $PSScriptRoot
-$Main = 'main'
-$Output = 'cse755'
+$Main = 'final'
+$Output = 'cse755_final'
 $BuildDir = Join-Path $Root 'build'
 
 Set-Location $Root

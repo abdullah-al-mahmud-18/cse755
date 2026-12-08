@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Build main.tex with pdflatex. Intermediate files go to build/, the PDF to the project root.
+# Build final.tex with pdflatex. Intermediate files go to build/, the PDF to the project root.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MAIN="main"
-OUTPUT="cse755"
+MAIN="final"
+OUTPUT="cse755_final"
 BUILD_DIR="$ROOT/build"
 
 cd "$ROOT"
