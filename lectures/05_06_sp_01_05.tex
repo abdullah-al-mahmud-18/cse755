@@ -1,0 +1,296 @@
+\section{Diffusion Model}
+
+% ============================================================
+\subsection*{Big Picture}
+% ============================================================
+
+\subsubsection*{Training Process (High Level)}
+
+\begin{enumerate}
+  \item \textbf{Add noise.} Take a real training image, pick a random noise level, and add that much random static to it. A little noise leaves the image clear; a lot turns it into pure static.
+  \item \textbf{Guess the noise.} Show the noisy image, along with the noise level, to a neural network. Its job is to predict exactly what noise was added.
+  \item \textbf{Learn from the error.} Compare the guess with the real noise and adjust the network to reduce the mistake. Repeat millions of times, across many images and all noise levels.
+\end{enumerate}
+
+Once trained, the network can start from pure static and remove noise bit by bit until a new image appears.
+
+\subsubsection*{Inference Process (High Level)}
+
+Inference (also called sampling) is how a new image is generated.
+
+\begin{enumerate}
+  \item \textbf{Start from static.} Begin with an image of pure random noise.
+  \item \textbf{Remove a little noise.} The trained network looks at the noisy image, predicts the noise in it, and subtracts a small part of that guess. The image is now slightly cleaner.
+  \item \textbf{Repeat.} Do this many times (for example 50 to 1000 steps), going from heavy noise to light noise, until a clean, new image appears.
+\end{enumerate}
+
+For text-to-image models, the prompt is fed to the network at every step, so each denoising move steers the image toward what was described.
+
+\subsubsection*{Is the Backward Process Part of Training?}
+
+Partly. Training teaches the network to do \textbf{one} backward step: given a noisy image at a random step \(t\), predict the noise \(\varepsilon\) that was added. Training never runs the full backward chain from pure static to a clean image.
+
+The full backward process (starting from pure noise and repeating that one step \(T\) times) only runs at \textbf{inference}, when generating new images.
+
+The forward process is not learned at all. It is a fixed recipe that training uses to create the noisy inputs, and it builds them in one shot (slide 8).
+
+\subsubsection*{Is the Step Number \(t\) Given to the Model?}
+
+Yes. The model receives two inputs: the noisy image and the step number \(t\). Knowing \(t\) tells the model how much noise to expect:
+\begin{itemize}
+  \item small \(t\): the image is mostly clean, so there is only a little noise to find;
+  \item large \(t\): the image is nearly pure static, so most of the input is noise.
+\end{itemize}
+
+In practice, \(t\) is first turned into a vector (usually a sinusoidal ``time embedding'') and fed into the network's layers.
+
+% ============================================================
+\subsection*{The Gaussian Draw}
+% ============================================================
+
+\subsubsection*{What Is a Gaussian Draw?}
+
+A ``Gaussian draw'' means \textbf{picking one random number from a bell-curve (normal) distribution}. This is the only kind of randomness diffusion needs.
+
+A Gaussian is written as
+\[
+\mathcal{N}(\mu, \sigma^2)
+\]
+and is described by two numbers:
+\begin{itemize}
+  \item \(\mu\) (the mean): the center, where values land most often;
+  \item \(\sigma\) (the standard deviation): how far values typically spread from the center.
+\end{itemize}
+
+To ``draw'' means to sample one value from it. Most draws land near \(\mu\); far-away draws are rare.
+
+\subsubsection*{How a Gaussian Draw Is Made}
+
+Instead of building a separate sampler for every \(\mathcal{N}(\mu, \sigma^2)\), we always draw from the same standard bell curve \(\mathcal{N}(0, 1)\) (center 0, spread 1), and then shift and stretch the result:
+\[
+x = \mu + \sigma \varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, 1)
+\]
+
+Here:
+\begin{itemize}
+  \item \(\varepsilon\) is the raw standard noise that was drawn;
+  \item \(\sigma\) stretches it to the desired noise strength;
+  \item \(\mu\) shifts it to the desired center;
+  \item \(x\) is the final sampled value.
+\end{itemize}
+
+Both ways give exactly the same distribution. The two-step version is the standard choice for two reasons:
+\begin{enumerate}
+  \item \textbf{The noise is kept separately.} The drawn \(\varepsilon\) is known, and in diffusion it is exactly what the network learns to predict.
+  \item \textbf{Gradients can flow.} The randomness lives only in \(\varepsilon\), so \(x\) is a simple, differentiable function of \(\mu\) and \(\sigma\). This is the reparameterization trick from Week 3.
+\end{enumerate}
+
+\textbf{Image example.} One pixel of a training image has brightness \(\mu = 0.6\), and we want noise with spread \(\sigma = 0.2\).
+\begin{itemize}
+  \item Draw \(\varepsilon = -1.5\) from \(\mathcal{N}(0, 1)\). Then
+  \[
+  x = 0.6 + 0.2 \times (-1.5) = 0.3
+  \]
+  \item Draw again and get \(\varepsilon = 0.4\). Then
+  \[
+  x = 0.6 + 0.2 \times 0.4 = 0.68
+  \]
+\end{itemize}
+Each draw produces a different noisy version of the same pixel.
+
+\textbf{Special case.} If \(\sigma = 0\), then \(x = \mu\) no matter what \(\varepsilon\) is: no noise is added.
+
+\subsubsection*{What Is \(x\) in the Equation?}
+
+For a single-pixel image, \(x\) is that pixel's value after the draw. The bold version
+\[
+\mathbf{x} = \boldsymbol{\mu} + \sigma \boldsymbol{\varepsilon}
+\]
+is the same idea applied to the whole image at once (a vector with one entry per pixel).
+
+Note: the multiplier is \(\sigma\), the \textbf{standard deviation}, not the variance \(\sigma^2\). Using the variance would give the wrong amount of spread.
+
+In diffusion, this \(x\) is the noisy pixel. It is the result of the draw and then becomes the model's input.
+
+\subsubsection*{How \(\varepsilon\) Is Drawn Across Pixels and Images}
+
+\begin{itemize}
+  \item \textbf{Across pixels:} every pixel (and every color channel of every pixel) gets its own \(\varepsilon\), and all of them come from the same \(\mathcal{N}(0, 1)\). The draws are independent: knowing one pixel's \(\varepsilon\) tells you nothing about its neighbor's. Together they form one full ``static'' image the same size as the original.
+  \item \textbf{Across images:} every image, at every training step, draws its noise from the same \(\mathcal{N}(0, 1)\). Only the draws change: each image gets its own fresh set of \(\varepsilon\) values, and the same image gets a new set the next time it appears in training.
+\end{itemize}
+
+\subsubsection*{Coordinate}
+
+A \textbf{coordinate} is one entry of the image vector \(\mathbf{x}\), that is, one number in the image. For a color image, that is one color channel (R, G or B) of one pixel. For example, a \(64 \times 64\) RGB image has
+\[
+64 \times 64 \times 3 = 12{,}288
+\]
+coordinates.
+
+``Every coordinate has variance \(\sigma^2\)'' means every one of those numbers receives noise of the same strength.
+
+\subsubsection*{Standard Deviation in Diffusion}
+
+In diffusion, the standard deviation is \textbf{how strong the noise is}: how far, on average, the added static pushes each pixel away from its expected value.
+\begin{itemize}
+  \item small \(\sigma\): faint grain, the image is still clear;
+  \item large \(\sigma\): heavy static, the image is gone.
+\end{itemize}
+
+On the slides:
+\begin{itemize}
+  \item \textbf{One step} (\(x_{t-1} \to x_t\)): \(\sigma = \sqrt{\beta_t}\). On slide 7 this is \(1/\sqrt{5} \approx 0.447\).
+  \item \textbf{Clean image to step \(t\) in one shot} (\(x_0 \to x_t\)): \(\sigma = \sqrt{1 - \bar{\alpha}_t}\). This grows with \(t\), so later steps are noisier. On slide 8 this is \(3/5\) at \(t = 2\).
+\end{itemize}
+
+\subsubsection*{Expected Value}
+
+The ``expected value'' is the \textbf{mean \(\mu\)}: where the pixel would land if the noise were zero (\(\varepsilon = 0\)).
+
+In a forward step, the expected value is the faded old pixel:
+\[
+\mu = \sqrt{\alpha}\, x_{\text{old}}
+\]
+
+Slide 7 example:
+\begin{itemize}
+  \item Expected value:
+  \[
+  \frac{2}{\sqrt{5}} \times 5 \approx 4.472
+  \]
+  \item The noise then pushes the pixel to \(4.919\), which is \(+0.447\), exactly one \(\sigma\), because \(\varepsilon = 1\).
+\end{itemize}
+
+So \(\sigma\) tells you how far from \(4.472\) the pixel typically lands.
+
+\subsubsection*{Variance in Diffusion}
+
+The variance is \textbf{the noise strength squared} (\(\sigma^2\)). It measures the same thing as the standard deviation, just on a squared scale.
+\begin{itemize}
+  \item \textbf{One step's variance:} \(\beta_t\). On the slides, \(1/5\).
+  \item \textbf{Total variance from the clean image to step \(t\):} \(1 - \bar{\alpha}_t\). At \(t = 2\) on the slides, \(9/25\).
+\end{itemize}
+
+The schedule is written in variances because the variances of independent noise \textbf{add up}, while standard deviations do not. This makes it easy to combine step-by-step noise into the one-shot formula (slide 8).
+
+\subsubsection*{Gaussian in \(d\) Dimensions: What Is \(L\)?}
+
+In \(d\) dimensions, one number is not enough to describe the spread. We need to know:
+\begin{itemize}
+  \item how much each pixel varies, and
+  \item whether pixels vary \textbf{together} (for example, neighboring pixels tending to brighten at the same time).
+\end{itemize}
+
+All of that is stored in the \(d \times d\) \textbf{covariance matrix} \(\Sigma\).
+
+\(L\) is the matrix version of ``standard deviation''. It is any matrix that satisfies
+\[
+L L^{\mathsf{T}} = \Sigma
+\]
+which makes it a kind of square root of the covariance, just as \(\sigma \cdot \sigma = \sigma^2\) for a single number. A common choice is the Cholesky factor of \(\Sigma\). The draw becomes
+\[
+\mathbf{x} = \boldsymbol{\mu} + L \boldsymbol{\varepsilon}, \qquad \boldsymbol{\varepsilon} \sim \mathcal{N}(\mathbf{0}, I)
+\]
+Multiplying \(\boldsymbol{\varepsilon}\) by \(L\) turns independent noise into noise with the right sizes and the right links between pixels.
+
+\textbf{Isotropic case (the one DDPM uses).} Every pixel has the same spread and there are no links between pixels. Then
+\[
+L = \sigma I
+\]
+which means the same \(\sigma\) is applied to each pixel separately.
+
+\subsubsection*{Identity Matrix \(I\)}
+
+\(I\) is the \textbf{identity matrix}: a \(d \times d\) grid with 1s on the diagonal and 0s everywhere else. For an image with 3 coordinates:
+\[
+I = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}
+\]
+
+So \(\sigma I\) has \(\sigma\) on the diagonal and 0s elsewhere. Multiplying \(\boldsymbol{\varepsilon}\) by it just multiplies each coordinate's own \(\varepsilon\) by \(\sigma\):
+\begin{itemize}
+  \item the diagonal \(\sigma\)'s mean every coordinate gets the same noise strength;
+  \item the off-diagonal 0s mean no pixel's noise depends on another pixel's noise.
+\end{itemize}
+
+% ============================================================
+\subsection*{The Affine Step}
+% ============================================================
+
+The affine step is how one noisy step is made:
+\[
+\text{new value} = a \times \text{old value} + b \times \varepsilon
+\]
+
+\begin{itemize}
+  \item \(a\) shrinks (fades) the current image a little;
+  \item \(b\) sets how much of the drawn noise \(\varepsilon\) is added.
+\end{itemize}
+
+``Affine'' just means multiply and add, nothing fancier.
+
+In diffusion, the slides use
+\[
+a = \sqrt{\alpha}, \qquad b = \sqrt{\beta}, \qquad \alpha = 1 - \beta
+\]
+These choices keep the overall brightness range of the image from growing as noise is added.
+
+\textbf{Slide 7 example} (one pixel, \(\beta = 1/5\)): old pixel \(x_0 = 5\), drawn noise \(\varepsilon = 1\).
+\[
+x_1 = \frac{2}{\sqrt{5}} \times 5 + \frac{1}{\sqrt{5}} \times 1 \approx 4.47 + 0.45 \approx 4.919
+\]
+
+Each step fades the image a bit and adds a bit more noise. After many steps, only noise remains.
+
+% ============================================================
+\subsection*{Combining Noise from Several Steps}
+% ============================================================
+
+\subsubsection*{Variances of Independent Noise Add Up}
+
+When two independent noise sources are added to a pixel, the variance of the total noise is the sum of their variances:
+\[
+\text{total variance} = \text{variance}_1 + \text{variance}_2
+\]
+Standard deviations do \textbf{not} add this way. Add the variances first, then take the square root.
+
+\textbf{Slide 8 example} (two steps of noise on one pixel):
+\begin{itemize}
+  \item Noise from step 1, after being faded by step 2: variance
+  \[
+  \alpha_2 \beta_1 = \frac{4}{5} \times \frac{1}{5} = \frac{4}{25}
+  \]
+  \item Noise from step 2: variance
+  \[
+  \beta_2 = \frac{1}{5} = \frac{5}{25}
+  \]
+  \item Total variance:
+  \[
+  \frac{4}{25} + \frac{5}{25} = \frac{9}{25}
+  \]
+  so the total standard deviation is \(3/5\). This matches \(\sqrt{1 - \bar{\alpha}_2}\) on the slide.
+\end{itemize}
+
+Adding standard deviations instead would give
+\[
+\frac{2}{5} + \frac{1}{\sqrt{5}} \approx 0.85
+\]
+which is wrong (the true value is \(0.6\)).
+
+This is why many small noise steps collapse into \textbf{one} Gaussian draw with a known strength.
+
+\subsubsection*{Noise Values vs.\ Variances}
+
+Two things are added, and they should not be confused:
+\begin{enumerate}
+  \item \textbf{Each noise term is \(\sigma \times \varepsilon\)}, not variance \(\times\, \varepsilon\). At each step a fresh \(\varepsilon\) is drawn and \(\sigma_{\text{step}} \times \varepsilon\) is added to the pixel.
+  \item \textbf{Adding those terms gives the total noise, not the total variance.} For example,
+  \[
+  \sigma_1 \varepsilon_1 + \sigma_2 \varepsilon_2
+  \]
+  is a single random number. Its variance (how spread out it would be if the whole process were repeated many times) is
+  \[
+  \sigma_1^2 + \sigma_2^2
+  \]
+\end{enumerate}
+
+In short: add the \textbf{noise values} to get the noisy pixel; add the \textbf{squared \(\sigma\)'s} to know how strong that combined noise is. The variance is never computed from the drawn \(\varepsilon\) values themselves.
