@@ -14,7 +14,7 @@ Explain in plain English without academic or technical jargons.
 Assume you are explaining to an 8th grade student. 
 
 How to explain equations: 
-First, tell me what each symbol in the equation stands for.  
+First, tell me what each symbol in the equation stands for in a table.  
 Then, explain what is the equation doing or saying overall. 
 Under what conditions this equation hold? (Cover this if applicable)
 What happens if variables go to 0, infinity or special values? (Cover this if applicable)
@@ -74,7 +74,7 @@ Create a Latex file from above conversation. Follow below rules to convert to la
 2. Rephrease your responses if required only. Otherwise keep as it is. 
 3. As this is a conversation, discussed topics may not be organized topic by topic. When you create the latex file organize the conversation by topic. 
 4. Do not write latex document setup code. 
-5. There should not be any other \section{}. 
+5. Do not use \section{}. 
    If you need to make any title or sub-title, use \subsection*{} or \subsubsection*{} or textbf{}
 
 6. Keep the latex code minimal. Do not use any custom command. Do no use any colors, black and white only. Assume that the latex document setup code is following

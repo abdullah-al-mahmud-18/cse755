@@ -1,0 +1,178 @@
+% ============================================================
+\subsection*{The Diffusion Process: Noising a Whole Image}
+
+\subsubsection*{From a Number to a Vector (Slide 11)}
+
+This slide takes the one-number noising step and applies it to a whole image. An image with $d$ pixels is a list of $d$ numbers. Each pixel gets noised on its own, with the same shrink factor $\sqrt{\bar{\alpha}_t}$ and the same amount of noise. Pixels don't affect each other, and that is what the identity matrix $I$ means.
+
+\[
+q(\mathbf{x}_t \mid \mathbf{x}_0) = \mathcal{N}\big(\sqrt{\bar{\alpha}_t}\,\mathbf{x}_0,\ (1-\bar{\alpha}_t) I\big),
+\qquad
+\mathbf{x}_t = \sqrt{\bar{\alpha}_t}\,\mathbf{x}_0 + \sqrt{1-\bar{\alpha}_t}\,\boldsymbol{\varepsilon}
+\]
+
+In the toy example at $t = 2$, the shrink factor is $4/5$, so the noise factor is $3/5$. With $\mathbf{x}_0 = (5, -5)$ and $\boldsymbol{\varepsilon} = (1, 0)$:
+\[
+\text{pixel 1: } \tfrac{4}{5}\cdot 5 + \tfrac{3}{5}\cdot 1 = 4.6,
+\qquad
+\text{pixel 2: } \tfrac{4}{5}\cdot(-5) + 0 = -4
+\]
+Pixel 2 gets zero noise, so it only shrinks.
+
+\subsubsection*{The Same Arithmetic as Two Matrix--Vector Products (Slide 12)}
+
+This slide redoes the slide 11 example as two matrix multiplications.
+
+First, the signal part $\tfrac{4}{5}I$ shrinks $\mathbf{x}_0$:
+\[
+\tfrac{4}{5} I \begin{pmatrix} 5 \\ -5 \end{pmatrix} = \begin{pmatrix} 4 \\ -4 \end{pmatrix}
+\]
+Second, the noise part $\tfrac{3}{5}I$ scales $\boldsymbol{\varepsilon}$:
+\[
+\tfrac{3}{5} I \begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 3/5 \\ 0 \end{pmatrix}
+\]
+Adding the two gives:
+\[
+\mathbf{x}_2 = \begin{pmatrix} 4 \\ -4 \end{pmatrix} + \begin{pmatrix} 3/5 \\ 0 \end{pmatrix} = \begin{pmatrix} 23/5 \\ -4 \end{pmatrix} = \begin{pmatrix} 4.6 \\ -4 \end{pmatrix}
+\]
+
+\textbf{What a non-diagonal matrix would do.} A matrix with non-zero off-diagonal entries would let pixel 1's noise leak into pixel 2. DDPM uses $\sqrt{1-\bar{\alpha}_t}\, I$, so each pixel gets only its own noise.
+
+% ============================================================
+\subsection*{The Diffusion Process: Key Topics (Slides 13--37)}
+
+These topics come from slides 13--37 and the matching sections (9--26) of the hand notes. Both cover the same 17 topics, and the notes add a few exam checks.
+
+\subsubsection*{1. Measuring How Likely a Noisy Image Is (Slide 13)}
+
+The Gaussian formula gives a score for how likely a noisy image is. Its key part measures how far the noisy image is from the expected image:
+\[
+(\mathbf{x}_t - \boldsymbol{\mu})^T \Sigma^{-1} (\mathbf{x}_t - \boldsymbol{\mu})
+\]
+DDPM's noise is the same in every pixel and independent across pixels. So that distance becomes just the squared size of the noise. In the toy example it equals $1$, which is $\varepsilon^2$.
+
+\subsubsection*{2. Seeing the Noise Take Over (Slides 14--15)}
+
+Each data point gets shrunk toward zero and gets more noise added. Early on, the shape (a ring of dots, or a letter in a $40 \times 40$ image) is still visible. At $\bar{\alpha} = 0.02$ the shape is gone and only pure noise remains. Images are scaled to $-1/{+1}$ first, and the math stays the same.
+
+\subsubsection*{3. The Reverse Process (Slide 16)}
+
+To generate, the model starts from pure noise and removes noise step by step. Each step is a Gaussian:
+\[
+p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t) = \mathcal{N}\big(\boldsymbol{\mu}_\theta(\mathbf{x}_t, t),\ \sigma_t^2 I\big)
+\]
+A neural network predicts its center, and its spread is a fixed number. The network's target is the ``true'' previous step, assuming the clean image is known.
+
+\subsubsection*{4. The True Previous Step, or Posterior (Slides 17--19)}
+
+If you know the clean image $\mathbf{x}_0$ and the noisy image $\mathbf{x}_t$, the previous step $\mathbf{x}_{t-1}$ has a known formula. Its center is a weighted mix of $\mathbf{x}_0$ and $\mathbf{x}_t$:
+\[
+\tilde{\mu}_t = \frac{\sqrt{\bar{\alpha}_{t-1}}\,\beta_t}{1-\bar{\alpha}_t}\,x_0 + \frac{\sqrt{\alpha_t}\,(1-\bar{\alpha}_{t-1})}{1-\bar{\alpha}_t}\,x_t,
+\qquad
+\tilde{\beta}_t = \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\,\beta_t
+\]
+In the toy example, the center is $\approx 4.770$ and the spread is $1/3$. Each pixel uses the same weights. The model aims at this average, not at one stored noisy path.
+
+\subsubsection*{5. Predict the Noise Instead (Slide 20)}
+
+You can recover $\mathbf{x}_0$ from $\mathbf{x}_t$ if you know the noise. So the network only needs to predict the noise $\boldsymbol{\varepsilon}$. A fixed formula turns that prediction into the reverse-step center:
+\[
+\boldsymbol{\mu}_\theta(\mathbf{x}_t, t) = \frac{1}{\sqrt{\alpha_t}}\left(\mathbf{x}_t - \frac{\beta_t}{\sqrt{1-\bar{\alpha}_t}}\,\boldsymbol{\varepsilon}_\theta(\mathbf{x}_t, t)\right)
+\]
+Predicting noise and predicting the center are the same job in different units.
+
+\subsubsection*{6. The Training Loss (Slide 21)}
+
+Pick a random step $t$, a clean image, and some noise. Build the noisy image in one shot. Ask the network to guess the noise. The loss is the squared error:
+\[
+L_{\text{simple}} = \mathbb{E}_{t,\mathbf{x}_0,\boldsymbol{\varepsilon}}\ \big\|\boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}_\theta(\mathbf{x}_t, t)\big\|^2
+\]
+For an image, the per-pixel errors are added up.
+
+\subsubsection*{7. What the Loss Really Is (Slide 22)}
+
+The full objective is a bound (ELBO) built from how far each reverse step is from the true one. $L_{\text{simple}}$ drops the per-step weights in that bound so every noise level counts about equally. So $L_{\text{simple}}$ is a reweighted bound. It is not the exact likelihood, and it is not a GAN loss. This is a likely exam question.
+
+\subsubsection*{8. Sampling (Slide 23)}
+
+Start from random noise. At each step, predict the noise, compute the center, and add a little fresh noise. Add no noise at the last step. With $T$ steps you need $T$ network calls, which is slow. That slowness motivates latent diffusion and faster samplers.
+
+\subsubsection*{9. The Score (Slides 24--25)}
+
+The score is the slope of log-probability with respect to the image, not the model weights. It points toward more likely images. For DDPM, the score is just the noise times a fixed negative number:
+\[
+\nabla_{\mathbf{x}_t} \log q(\mathbf{x}_t \mid \mathbf{x}_0) = -\frac{\boldsymbol{\varepsilon}}{\sqrt{1-\bar{\alpha}_t}}
+\]
+So a noise predictor is also a score estimator. The normalizing constant disappears when you take the slope.
+
+\subsubsection*{10. One Langevin Step (Slide 26)}
+
+If you know the score, you can move a sample without the reverse-step formula. Take a small step along the score, then add a bit of random noise:
+\[
+x \leftarrow x + \frac{\eta}{2}\,\nabla_x \log p(x) + \sqrt{\eta}\, z
+\]
+The noise stops every sample from collapsing to one point. In the toy example, $4.6$ moves to $4.45$, toward the center $4$.
+
+\subsubsection*{11. The Continuous-Time Version (Slide 27)}
+
+With infinitely small steps, diffusion becomes a stochastic differential equation (SDE). DDPM matches the variance-preserving SDE. Annealed Langevin matches the variance-exploding SDE. Going backward in time needs the score, so the score is the part you learn. You don't need to derive the math, only know these matches.
+
+\subsubsection*{12. Latent Diffusion (Slides 29--30)}
+
+Running diffusion on full-size pixels is expensive. So first train an autoencoder that squeezes the image into a small code $\mathbf{z}$. Then run diffusion on $\mathbf{z}$ and decode only once at the end. A text prompt enters through cross-attention inside the noise-prediction network.
+
+\subsubsection*{13. Classifier-Free Guidance (Slide 31)}
+
+One network is trained both with the prompt and with an empty prompt. At sampling time, you push the prediction away from the empty-prompt guess and toward the prompt guess:
+\[
+\tilde{\boldsymbol{\varepsilon}} = (1+w)\,\boldsymbol{\varepsilon}_\theta(\mathbf{x}_t, t, c) - w\,\boldsymbol{\varepsilon}_\theta(\mathbf{x}_t, t, \varnothing)
+\]
+The weight $w$ controls the push. A larger $w$ follows the prompt more closely but gives less variety.
+
+\subsubsection*{14. Consistency Models (Slide 32)}
+
+The network learns to jump from any noisy point straight to its clean starting image. All points on the same noise path must map to the same clean image:
+\[
+f_\theta(\mathbf{x}_t, t) = f_\theta(\mathbf{x}_{t'}, t')
+\]
+That lets you sample in one step or a few. It does not give an exact likelihood.
+
+\subsubsection*{15. Flow Matching (Slide 33)}
+
+Draw a straight line from noise to a data point:
+\[
+\mathbf{x}_t = (1-t)\,\mathbf{n} + t\,\mathbf{x}_0,
+\qquad
+\mathbf{u}_t = \mathbf{x}_0 - \mathbf{n}
+\]
+The network learns the speed and direction (velocity) along that line. Sampling follows that velocity like a path. Watch out: here time runs toward the data, but in DDPM it runs toward the noise.
+
+\subsubsection*{16. Comparing the Methods (Slide 34)}
+
+DDPM predicts noise, score models predict the score, consistency models predict the clean image, and flow matching predicts velocity. All of them train as simple regression against a known target. For the exam, know VAE vs.\ flow vs.\ diffusion. A VAE has one code and an ELBO. A flow has an exact likelihood. Diffusion uses a noise path and a reweighted bound.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Method & Network output & How a sample moves \\
+\midrule
+DDPM & noise $\boldsymbol{\varepsilon}$ & $T$ reverse steps \\
+Langevin / score SDE & score & drift plus noise \\
+Consistency & clean image $\mathbf{x}_0$ & one or a few calls \\
+Flow matching & velocity $\mathbf{u}_t$ & follow the velocity (ODE) \\
+Latent diffusion & noise in $\mathbf{z}$ & denoise $\mathbf{z}$, decode once \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{17. Checks That Lose Marks (Slide 36 and Hand Notes \S 26)}
+
+\begin{itemize}
+  \item The noise schedule $\beta_t$ is chosen by hand; the network doesn't learn it.
+  \item $L_{\text{simple}}$ is a reweighted bound, not the exact likelihood and not a GAN loss.
+  \item The score's slope is taken with respect to $\mathbf{x}$, not the weights $\theta$.
+  \item Training builds $\mathbf{x}_t$ with the one-shot formula, not by running the chain step by step.
+  \item A non-diagonal noise matrix mixes pixels; DDPM's is $\sqrt{1-\bar{\alpha}_t}\, I$.
+  \item In latent diffusion, the loss is applied to the latent $\mathbf{z}$, not the pixels.
+  \item Flow-matching time runs in the opposite direction to DDPM time.
+\end{itemize}
