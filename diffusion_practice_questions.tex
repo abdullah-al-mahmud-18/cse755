@@ -30,7 +30,7 @@
 
 These questions are built from the two Week 5--6 files: the slide deck \emph{The Diffusion Process} and the hand notes. They are not the same questions with new numbers. Each one checks the same kind of understanding as a question in the files, but from a different side. Some ask you to run a formula backwards. Some ask you to find a mistake. Some ask what changes when a coincidence in the lecture example goes away.
 
-Every question has three parts: the question, the answer, and an explanation. The first time a formula matters, the explanation breaks it down in four steps: a table of symbols, what it says overall, when it holds, and what happens at special values. Later questions point back to that place.
+Every question has three parts: the question, the answer, and an explanation. In the answer, every calculation starts with the formula used, then the values plugged in, then the result. Derivations are shown in full. The explanation covers the ideas behind the answer. The first time a formula matters, the explanation also breaks it down in four steps: a table of symbols, what it says overall, when it holds, and what happens at special values. Later questions point back to that place.
 
 \subsection*{What the original questions were really testing}
 
@@ -89,8 +89,6 @@ Useful decimal: $\sqrt7 \approx 2.6458$.
 
 \subsection*{Question 1: One forward step, piece by piece}
 
-\textit{Tests the same skill as Notes Problem 1: a forward step is two operations, and $\varepsilon$ tells you how many standard deviations the draw lands from the mean.}
-
 A pixel has clean value $x_0 = 4$. At step $t = 1$ the forward process draws noise $\varepsilon_1 = -1$.
 \begin{enumerate}[label=(\alph*)]
 \item Write the signal term and the noise term separately, then add them to get $x_1$.
@@ -100,12 +98,20 @@ A pixel has clean value $x_0 = 4$. At step $t = 1$ the forward process draws noi
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item Signal term $\sqrt{\alpha_1}\,x_0 = \tfrac45 \cdot 4 = \tfrac{16}{5}$. Noise term $\sqrt{\beta_1}\,\varepsilon_1 = \tfrac35 \cdot (-1) = -\tfrac35$. Sum: $x_1 = \tfrac{13}{5} = 2.6$.
-\item Mean $\tfrac{16}{5} = 3.2$. Standard deviation $\sqrt{\beta_1} = \tfrac35 = 0.6$.
-\item Below the mean by exactly one standard deviation. The noise number $\varepsilon_1 = -1$ already says this.
+\item Formula: $x_1 = \sqrt{\alpha_1}\,x_0 + \sqrt{\beta_1}\,\varepsilon_1$. Plug in $\sqrt{\alpha_1} = \tfrac45$, $\sqrt{\beta_1} = \tfrac35$, $x_0 = 4$, $\varepsilon_1 = -1$:
+\[
+\text{signal term} = \tfrac45 \cdot 4 = \tfrac{16}{5}, \qquad \text{noise term} = \tfrac35 \cdot (-1) = -\tfrac35, \qquad x_1 = \tfrac{16}{5} - \tfrac35 = \tfrac{13}{5} = 2.6 .
+\]
+\item Formula: $q(x_1 \mid x_0) = \mathcal{N}\!\left(\sqrt{\alpha_1}\,x_0,\ \beta_1\right)$.
+\[
+\text{mean} = \sqrt{\alpha_1}\,x_0 = \tfrac45\cdot 4 = \tfrac{16}{5} = 3.2, \qquad \text{standard deviation} = \sqrt{\beta_1} = \tfrac35 = 0.6 .
+\]
+\item Below the mean by exactly one standard deviation. Check: $\dfrac{x_1 - \text{mean}}{\text{sd}} = \dfrac{2.6 - 3.2}{0.6} = -1$. This number is $\varepsilon_1$ itself, so it was known before doing (a).
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
+
+\textit{Ideas used.} A Gaussian (bell curve) is described by two numbers. The \emph{mean} is where the curve is centred. The \emph{standard deviation} is how wide it is. The \emph{variance} is the standard deviation squared. In diffusion, every random step is a Gaussian draw, so these two numbers are all you need to describe a step.
 
 Two formulas do all the work here.
 
@@ -157,11 +163,9 @@ $\varepsilon_t$ & A fresh standard random number for this step. \\
 
 \textit{Special values.} If $\beta_t = 0$: nothing happens, $x_t = x_{t-1}$. If $\beta_t \to 1$: the shrink factor goes to 0, so the old value is wiped out and $x_t$ is pure noise in one step. Small $\beta_t$ means a gentle step.
 
-\textit{Steps for this question.} Shrink: $\tfrac45 \times 4 = 3.2$. Scale the noise: $\tfrac35 \times (-1) = -0.6$. Add: $3.2 - 0.6 = 2.6$. The centre of the step is the shrunk value $3.2$. The width is $0.6$. Since $\varepsilon_1 = -1$, the draw sits one width below the centre. You can read that straight off $\varepsilon_1$, without any arithmetic.
+\textit{Why (c) needs no arithmetic.} The centre of the step is the shrunk value $3.2$, and the width is $0.6$. Formula 1 says the draw is ``centre plus $\varepsilon$ widths''. Since $\varepsilon_1 = -1$, the draw is one width below the centre. You can read that straight off $\varepsilon_1$.
 
 \subsection*{Question 2: Running the step backwards}
-
-\textit{Tests the same skill as Notes Problem 1, but in reverse: if you understand $x = \mu + \sigma\varepsilon$, you can recover the noise from the result.}
 
 A pixel with clean value $x_0 = 4$ goes through one forward step ($t=1$) and comes out as $x_1 = 3.5$.
 \begin{enumerate}[label=(\alph*)]
@@ -171,25 +175,33 @@ A pixel with clean value $x_0 = 4$ goes through one forward step ($t=1$) and com
 \end{enumerate}
 
 \textbf{Answer.}\par\nopagebreak
+
+First solve Formula 2 for the noise:
+\[
+x_1 = \sqrt{\alpha_1}\,x_0 + \sqrt{\beta_1}\,\varepsilon_1
+\quad\Longrightarrow\quad
+x_1 - \sqrt{\alpha_1}\,x_0 = \sqrt{\beta_1}\,\varepsilon_1
+\quad\Longrightarrow\quad
+\varepsilon_1 = \frac{x_1 - \sqrt{\alpha_1}\,x_0}{\sqrt{\beta_1}} .
+\]
+Here $\sqrt{\alpha_1}\,x_0 = \tfrac45 \cdot 4 = 3.2$ and $\sqrt{\beta_1} = 0.6$.
 \begin{enumerate}[label=(\alph*)]
-\item $\varepsilon_1 = \dfrac{3.5 - 3.2}{0.6} = \tfrac12$.
-\item $\varepsilon_1 = 0$. The draw landed exactly on the mean of the step.
-\item $\varepsilon_1 = (1.4 - 3.2)/0.6 = -3$. Possible, because a Gaussian allows any value. Unusual, because it is three standard deviations below the mean.
+\item $\varepsilon_1 = \dfrac{3.5 - 3.2}{0.6} = \dfrac{0.3}{0.6} = \tfrac12$.
+\item $\varepsilon_1 = \dfrac{3.2 - 3.2}{0.6} = 0$. The draw landed exactly on the mean of the step.
+\item $\varepsilon_1 = \dfrac{1.4 - 3.2}{0.6} = \dfrac{-1.8}{0.6} = -3$. Possible, because a Gaussian allows any value. Unusual, because it is three standard deviations below the mean.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
 
-Flip Formula 1 around: $\varepsilon = (x - \mu)/\sigma$. ``Subtract the centre, divide by the width.'' Here the centre is $\sqrt{\alpha_1}\,x_0 = 3.2$ and the width is $\sqrt{\beta_1} = 0.6$.
+The rearranged formula is Formula 1 turned around: $\varepsilon = (x - \mu)/\sigma$, ``subtract the centre, divide by the width''. It turns any pixel value into a count of standard deviations.
 
-For (a): $3.5$ is $0.3$ above the centre. That is half a width, so $\varepsilon_1 = 0.5$.
+For (b): no noise was added. A zero draw is the single most likely value, but even so, landing on it exactly is rare.
 
-For (b): the result equals the centre, so no noise was added. This is the most likely single value, but it happens only when the random number is exactly zero.
+For (c): a Gaussian never says ``impossible''. Its curve is above zero everywhere, so every value can happen. It only says ``rare''. Most draws (about 68\%) land within one width of the centre, and about 99.7\% within three widths. So only about 0.1\% of draws land three or more widths below the centre.
 
-For (c): a Gaussian never says ``impossible''. It only says ``rare''. About 0.1\% of draws land three or more widths below the centre. This idea comes back later: in Question 15 the network does exactly this kind of ``recover the noise'' calculation, but for the whole one-shot jump.
+This idea returns in Question 15, where the network does the same ``recover the noise'' calculation for the whole one-shot jump.
 
 \subsection*{Question 3: Building and reading the schedule}
-
-\textit{Tests the same skill as the schedule slide (slide 6) and Check 1 in the notes: $\alpha_t$ and $\bar\alpha_t$ come from $\beta_t$, and $\beta_t$ is chosen, not learned.}
 
 \begin{enumerate}[label=(\alph*)]
 \item Starting from $\beta_1 = \tfrac{9}{25}$ and $\beta_2 = \tfrac{7}{16}$, compute $\alpha_1, \alpha_2, \bar\alpha_1, \bar\alpha_2$.
@@ -201,10 +213,17 @@ For (c): a Gaussian never says ``impossible''. It only says ``rare''. About 0.1\
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item $\alpha_1 = \tfrac{16}{25}$, $\alpha_2 = \tfrac{9}{16}$, $\bar\alpha_1 = \tfrac{16}{25}$, $\bar\alpha_2 = \tfrac{16}{25}\cdot\tfrac{9}{16} = \tfrac{9}{25}$.
-\item The clean value is multiplied by $\sqrt{9/25} = 3/5$. The noise has grown to variance $1 - \tfrac{9}{25} = \tfrac{16}{25}$.
-\item No. Each $\alpha_s$ is between 0 and 1, and multiplying by such a number can only make a product smaller.
-\item $\bar\alpha_{1000} = 0.99^{1000} \approx 4.3 \times 10^{-5}$. Almost none of the original signal is left, so $x_{1000}$ is almost pure standard noise.
+\item Formulas: $\alpha_t = 1 - \beta_t$ and $\bar\alpha_t = \alpha_1 \alpha_2 \cdots \alpha_t$.
+\[
+\alpha_1 = 1 - \tfrac{9}{25} = \tfrac{16}{25}, \quad \alpha_2 = 1 - \tfrac{7}{16} = \tfrac{9}{16}, \quad \bar\alpha_1 = \alpha_1 = \tfrac{16}{25}, \quad \bar\alpha_2 = \alpha_1\alpha_2 = \tfrac{16}{25}\cdot\tfrac{9}{16} = \tfrac{9}{25}.
+\]
+\item Formula: $x_2 = \sqrt{\bar\alpha_2}\,x_0 + \sqrt{1-\bar\alpha_2}\,\varepsilon$. So the clean value is multiplied by $\sqrt{\bar\alpha_2} = \sqrt{9/25} = \tfrac35$, and the noise has variance $1 - \bar\alpha_2 = 1 - \tfrac{9}{25} = \tfrac{16}{25}$. For $x_0 = 4$: the signal part is $\tfrac35\cdot 4 = 2.4$ and the noise width is $\tfrac45 = 0.8$.
+\item No. $\bar\alpha_{t} = \bar\alpha_{t-1}\cdot\alpha_t$, and $0 < \alpha_t < 1$. Multiplying a positive number by something less than 1 always makes it smaller.
+\item Formula: $\bar\alpha_{1000} = \prod_{s=1}^{1000}(1 - 0.01) = 0.99^{1000}$. Use logs to compute it:
+\[
+0.99^{1000} = e^{1000\,\ln 0.99} = e^{1000\times(-0.01005)} = e^{-10.05} \approx 4.3\times 10^{-5}.
+\]
+Almost none of the original signal is left, so $x_{1000}$ is almost pure standard noise.
 \item False. In the basic DDPM the schedule is fixed before training. The network only learns the reverse step.
 \end{enumerate}
 
@@ -233,17 +252,13 @@ $1 - \bar\alpha_t$ & Total noise variance reached after $t$ steps. \\
 
 \textit{Special values.} $\bar\alpha_t = 1$ means no noise yet (this is why we set $\bar\alpha_0 = 1$). $\bar\alpha_t \to 0$ means the data is gone and only noise is left. That is the goal at $t = T$.
 
-\textit{Steps.} (a) is direct subtraction and one multiplication. For (b), split $x_2$ into ``signal part'' $\sqrt{\bar\alpha_2}\,x_0 = \tfrac35 x_0$ and ``noise part'' with variance $\tfrac{16}{25}$. For a pixel with $x_0 = 4$, the signal part is $2.4$, and the noise width is $0.8$.
+\textit{Why tiny steps still reach noise (d).} Each step throws away only 1\% of the signal's share. But it throws away 1\% of what is \emph{left}, again and again. Repeated shrinking adds up quickly, like compound interest running backwards. So a real schedule can use tiny steps and still end at noise. The lecture's $\beta = \tfrac15$ is deliberately huge so you can see the effect in two steps.
 
-For (d): $0.99^{1000} = e^{1000 \ln 0.99} \approx e^{-10.05} \approx 0.000043$. A tiny $\beta$ at each step still adds up over many steps. That is why real schedules can use tiny steps and still end at noise. The lecture's $\beta = \tfrac15$ is deliberately huge so you can see the effect in two steps.
-
-For (e): this is Check 1 in the notes. The words ``chosen'' and ``fixed'' are the ones to remember.
+\textit{Why the schedule is not learned (e).} The forward process is only a recipe for making training examples: take an image, add a known amount of noise. It has nothing to learn. The network's job is the hard part, the reverse step. This is Check 1 in the notes: the words to remember are ``chosen'' and ``fixed''.
 % ============================================================
 \section{Part B: The one-shot formula and why it is true}
 
 \subsection*{Question 4: Matching a two-step path to the one-shot jump}
-
-\textit{Tests the same skill as Notes Problem 2 and Slide Q1: the one-shot formula gives the same result as stepping, and the one-shot noise is a blend of the step noises, not a new draw.}
 
 Use $x_0 = 4$.
 \begin{enumerate}[label=(\alph*)]
@@ -255,10 +270,24 @@ Use $x_0 = 4$.
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item $x_2 = \tfrac35 \cdot 4 + \tfrac45 \cdot \left(-\tfrac12\right) = \tfrac{12}{5} - \tfrac25 = 2$.
-\item $\varepsilon_2 = \dfrac{1}{5\sqrt7} = \dfrac{\sqrt7}{35} \approx 0.0756$.
-\item $x_2 = \tfrac34 \cdot \tfrac{13}{5} + \tfrac{\sqrt7}{4} \cdot \tfrac{1}{5\sqrt7} = \tfrac{39}{20} + \tfrac{1}{20} = 2$. It matches.
-\item No. Any pair with $\tfrac{9}{20}\varepsilon_1 + \tfrac{\sqrt7}{4}\varepsilon_2 = -\tfrac25$ reaches the same $x_2$. There are infinitely many.
+\item Formula: $x_2 = \sqrt{\bar\alpha_2}\,x_0 + \sqrt{1-\bar\alpha_2}\,\varepsilon$. Plug in $\sqrt{\bar\alpha_2} = \tfrac35$, $\sqrt{1-\bar\alpha_2} = \tfrac45$:
+\[
+x_2 = \tfrac35 \cdot 4 + \tfrac45 \cdot \left(-\tfrac12\right) = \tfrac{12}{5} - \tfrac25 = 2 .
+\]
+\item Formula (the blend): $\sqrt{1-\bar\alpha_2}\,\varepsilon = \sqrt{\alpha_2 \beta_1}\,\varepsilon_1 + \sqrt{\beta_2}\,\varepsilon_2$. Plug in $\sqrt{\alpha_2\beta_1} = \sqrt{\tfrac{9}{16}\cdot\tfrac{9}{25}} = \tfrac{9}{20}$ and $\sqrt{\beta_2} = \tfrac{\sqrt7}{4}$:
+\[
+\tfrac45\cdot\left(-\tfrac12\right) = \tfrac{9}{20}\cdot(-1) + \tfrac{\sqrt7}{4}\,\varepsilon_2
+\quad\Longrightarrow\quad
+-\tfrac{8}{20} + \tfrac{9}{20} = \tfrac{\sqrt7}{4}\,\varepsilon_2
+\quad\Longrightarrow\quad
+\varepsilon_2 = \frac{1/20}{\sqrt7/4} = \frac{1}{5\sqrt7} = \frac{\sqrt7}{35} \approx 0.0756 .
+\]
+\item Formula: $x_2 = \sqrt{\alpha_2}\,x_1 + \sqrt{\beta_2}\,\varepsilon_2$. Plug in:
+\[
+x_2 = \tfrac34 \cdot \tfrac{13}{5} + \tfrac{\sqrt7}{4} \cdot \tfrac{1}{5\sqrt7} = \tfrac{39}{20} + \tfrac{1}{20} = 2 .
+\]
+It matches (a).
+\item No. Any pair with $\tfrac{9}{20}\varepsilon_1 + \tfrac{\sqrt7}{4}\varepsilon_2 = -\tfrac25$ reaches the same $x_2$. This is one equation with two unknowns, so there are infinitely many solutions. For example, $\varepsilon_1 = 0$ and $\varepsilon_2 = -\tfrac{8}{5\sqrt7}$ also works.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
@@ -282,9 +311,9 @@ $\varepsilon$ & One standard random number that stands in for all the step noise
 
 \textit{What it says.} You do not need to walk step by step. You can jump straight from the clean pixel to step $t$ with one shrink and one noise draw.
 
-\textit{When it holds.} When every step is the DDPM step of Formula 2 and every step's noise is an independent standard Gaussian.
+\textit{When it holds.} When every step is the DDPM step of Formula 2 and every step's noise is an independent standard Gaussian. Question 5 shows why.
 
-\textit{Special values.} $t=0$: $\bar\alpha_0 = 1$, so $x_0 = x_0$ (no noise). $\bar\alpha_t \to 0$: $x_t \to \varepsilon$, pure standard noise that has forgotten $x_0$.
+\textit{Special values.} $t=0$: $\bar\alpha_0 = 1$, so the formula returns $x_0$ (no noise). $\bar\alpha_t \to 0$: $x_t \to \varepsilon$, pure standard noise that has forgotten $x_0$.
 
 \textbf{Formula 5: the one-shot noise is a blend of the step noises (for $t=2$).}
 \[
@@ -305,17 +334,17 @@ $\varepsilon$ & The single one-shot noise number. \\
 
 \textit{What it says.} The noise in $x_2$ came from two places. Step-1 noise got shrunk by step 2. Step-2 noise was added on top. The one-shot $\varepsilon$ is just a summary of both.
 
-\textit{When it holds.} Whenever you write the same $x_2$ both ways. It is an identity between the two descriptions.
+\textit{When it holds.} Whenever you write the same $x_2$ both ways. It is an identity between the two descriptions. To see where it comes from, put step 1 inside step 2:
+\[
+x_2 = \sqrt{\alpha_2}\left(\sqrt{\alpha_1}\,x_0 + \sqrt{\beta_1}\,\varepsilon_1\right) + \sqrt{\beta_2}\,\varepsilon_2 = \sqrt{\bar\alpha_2}\,x_0 + \underbrace{\sqrt{\alpha_2\beta_1}\,\varepsilon_1 + \sqrt{\beta_2}\,\varepsilon_2}_{\text{all the noise}} .
+\]
+The noise part must equal the noise part of Formula 4. That gives Formula 5.
 
 \textit{Special values.} If $\varepsilon_2 = 0$, all the noise came from step 1. If $\varepsilon_1 = 0$, all of it came from step 2.
 
-\textit{Steps for (b).} Left side: $\tfrac45 \cdot \left(-\tfrac12\right) = -\tfrac25$. Right side: $\sqrt{\tfrac{9}{16}\cdot\tfrac{9}{25}} = \tfrac{9}{20}$, so the step-1 part is $\tfrac{9}{20}\cdot(-1) = -\tfrac{9}{20}$. We need $-\tfrac{9}{20} + \tfrac{\sqrt7}{4}\varepsilon_2 = -\tfrac25 = -\tfrac{8}{20}$. So $\tfrac{\sqrt7}{4}\varepsilon_2 = \tfrac{1}{20}$, giving $\varepsilon_2 = \tfrac{1}{5\sqrt7}$.
-
-\textit{Why (d) matters.} One equation with two unknowns has many solutions. So the same noisy $x_2$ can come from many different paths. This is exactly why the reverse step (Part D) aims at an \emph{average} over paths, not at one stored $x_1$.
+\textit{Why (d) matters.} The same noisy $x_2$ can come from many different paths. So when we later go backwards from $x_2$, there is no single ``true'' $x_1$ to recover. This is exactly why the reverse step (Part D) aims at an \emph{average} over all possible paths, not at one stored $x_1$.
 
 \subsection*{Question 5: Find the mistake in the variance}
-
-\textit{Tests the same skill as the proof ``Why the one-shot formula is true'' (Notes \S7): the step-1 noise gets shrunk by later steps.}
 
 A classmate writes: ``After two steps, the noise variance is $\beta_1 + \beta_2 = \tfrac{9}{25} + \tfrac{7}{16} = \tfrac{319}{400}$.''
 \begin{enumerate}[label=(\alph*)]
@@ -327,11 +356,32 @@ A classmate writes: ``After two steps, the noise variance is $\beta_1 + \beta_2 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
 \item The step-1 noise is multiplied by $\sqrt{\alpha_2}$ in step 2, so its variance is multiplied by $\alpha_2$.
-\item Step by step: $\alpha_2 \beta_1 + \beta_2 = \tfrac{9}{16}\cdot\tfrac{9}{25} + \tfrac{7}{16} = \tfrac{81}{400} + \tfrac{175}{400} = \tfrac{256}{400} = \tfrac{16}{25}$. Closed form: $1 - \tfrac{9}{25} = \tfrac{16}{25}$. They agree.
-\item $\alpha_t(1-\bar\alpha_{t-1}) + \beta_t = \alpha_t - \alpha_t\bar\alpha_{t-1} + 1 - \alpha_t = 1 - \bar\alpha_t$.
+\item Step by step. Formula: $\mathrm{Var} = \alpha_2\beta_1 + \beta_2$.
+\[
+\mathrm{Var} = \tfrac{9}{16}\cdot\tfrac{9}{25} + \tfrac{7}{16} = \tfrac{81}{400} + \tfrac{175}{400} = \tfrac{256}{400} = \tfrac{16}{25}.
+\]
+Closed form. Formula: $\mathrm{Var} = 1 - \bar\alpha_2$.
+\[
+\mathrm{Var} = 1 - \tfrac{9}{25} = \tfrac{16}{25}.
+\]
+They agree. The classmate's $\tfrac{319}{400}$ is too big.
+\item Derivation:
+\begin{align*}
+\alpha_t(1-\bar\alpha_{t-1}) + \beta_t
+&= \alpha_t - \alpha_t\bar\alpha_{t-1} + \beta_t && \text{(open the bracket)}\\
+&= \alpha_t - \bar\alpha_t + \beta_t && \text{(because } \alpha_t\bar\alpha_{t-1} = \bar\alpha_t\text{)}\\
+&= \alpha_t - \bar\alpha_t + (1 - \alpha_t) && \text{(because } \beta_t = 1 - \alpha_t\text{)}\\
+&= 1 - \bar\alpha_t . && \text{(the } \alpha_t \text{ terms cancel)}
+\end{align*}
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
+
+\textit{Ideas used.} Two facts about random numbers are needed.
+\begin{itemize}[leftmargin=1.2em]
+\item \emph{Scaling.} If you multiply a random number by $c$, its spread grows by $c$, so its variance grows by $c^2$. In symbols: $\mathrm{Var}(cX) = c^2\,\mathrm{Var}(X)$.
+\item \emph{Adding independent noises.} If two noises are drawn separately (independent), their variances add: $\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)$. Note: the widths (standard deviations) do \emph{not} add. Only the variances do.
+\end{itemize}
 
 \textbf{Formula 6: the variance bookkeeping.}
 \[
@@ -349,17 +399,15 @@ $1-\bar\alpha_t$ & Total noise variance after step $t$. \\
 \bottomrule
 \end{tabular}
 
-\textit{What it says.} Old noise (shrunk) plus new noise equals the total noise the closed form predicts. This is the heart of the induction proof.
+\textit{What it says.} Old noise (shrunk) plus new noise equals the total noise the closed form predicts. This is the heart of the induction proof in Notes \S7: if the closed form is true at step $t-1$, this identity makes it true at step $t$.
 
 \textit{When it holds.} Two facts are needed. (1) The old noise and the new noise are independent, so their variances add. (2) $\bar\alpha_t = \alpha_t\,\bar\alpha_{t-1}$, which is true by the definition of the product.
 
 \textit{Special values.} At $t=1$, $\bar\alpha_0 = 1$ so the old-noise term is 0 and the total is just $\beta_1$, which is the step itself.
 
-\textit{Why the classmate is wrong.} Multiplying a random number by $c$ multiplies its variance by $c^2$. Step 2 multiplies everything already in $x_1$, including the step-1 noise, by $\sqrt{\alpha_2}$. So step-1 noise variance becomes $\alpha_2\beta_1$, not $\beta_1$. The classmate's answer $\tfrac{319}{400}$ is too big. Without the shrink, the variance would keep growing; this is the ``variance-exploding'' idea in Question 26.
+\textit{Why the classmate is wrong.} Step 2 multiplies everything already in $x_1$ by $\sqrt{\alpha_2}$, including the step-1 noise. By the scaling fact, the step-1 noise variance becomes $(\sqrt{\alpha_2})^2\beta_1 = \alpha_2\beta_1$, not $\beta_1$. Without the shrink, the variance would keep growing. That is the ``variance-exploding'' idea in Question 26.
 
 \subsection*{Question 6: Why training uses the one-shot jump}
-
-\textit{Tests Check 4 in the notes and the closing line of the one-shot slide: training builds $x_t$ directly.}
 
 A model uses $T = 1000$. One training example picks $t = 700$.
 \begin{enumerate}[label=(\alph*)]
@@ -370,22 +418,22 @@ A model uses $T = 1000$. One training example picks $t = 700$.
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item Stepping: 700 draws (and 700 shrink-and-add operations). One-shot: 1 draw and one shrink-and-add, with $\bar\alpha_{700}$ computed once ahead of time.
+\item Stepping uses Formula 2 once per step: $x_1, x_2, \dots, x_{700}$, so 700 draws and 700 shrink-and-add operations. One-shot uses Formula 4 once: $x_{700} = \sqrt{\bar\alpha_{700}}\,x_0 + \sqrt{1-\bar\alpha_{700}}\,\varepsilon$, so 1 draw. ($\bar\alpha_{700}$ is computed once ahead of time and reused.)
 \item Yes. Both give $\mathcal{N}\!\left(\sqrt{\bar\alpha_{700}}\,x_0,\ 1-\bar\alpha_{700}\right)$.
 \item The one-shot $\varepsilon$ is not extra. It replaces the 700 step noises. You use one description or the other, never both.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
 
-The training loop picks a random time, a random clean image, and one random noise, and then builds the noisy image with Formula 4. The proof in Question 5 shows the result has exactly the same bell curve as walking through all 700 steps. So the cheap way loses nothing.
+\textit{What ``same distribution'' means.} It does not mean the two methods give the same number on every run. Each run is random. It means that if you ran each method a million times and drew a histogram of the results, the two histograms would match. For training, that is all that matters: the network sees examples of the right kind.
+
+The training loop picks a random time, a random clean image, and one random noise, and builds the noisy image with Formula 4. Question 5 proved this gives exactly the same bell curve as walking through all 700 steps. So the cheap way loses nothing, and training becomes much faster.
 
 Part (c) is the trap from Question 4. Formula 5 shows that the one-shot $\varepsilon$ is a mix of the step noises. It is a summary, not a new ingredient. The notes say it in one line: ``a blend of the step noises, not a third independent draw''.
 % ============================================================
 \section{Part C: From one pixel to a whole image}
 
 \subsection*{Question 7: The forward jump on two pixels}
-
-\textit{Tests the same skill as the vector slides (slides 11--12): the scalar formula is applied to every pixel, written as matrix--vector products.}
 
 A tiny image has two pixels, $\mathbf{x}_0 = \begin{pmatrix}4\\-2\end{pmatrix}$. At $t=2$ the one-shot noise is $\boldsymbol\varepsilon = \begin{pmatrix}-1/2\\1\end{pmatrix}$.
 \begin{enumerate}[label=(\alph*)]
@@ -395,16 +443,27 @@ A tiny image has two pixels, $\mathbf{x}_0 = \begin{pmatrix}4\\-2\end{pmatrix}$.
 \end{enumerate}
 
 \textbf{Answer.}\par\nopagebreak
+
+Formula: $\mathbf{x}_2 = \sqrt{\bar\alpha_2}\,I\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_2}\,I\,\boldsymbol\varepsilon$, with $\sqrt{\bar\alpha_2} = \tfrac35$ and $\sqrt{1-\bar\alpha_2} = \tfrac45$.
+\begin{enumerate}[label=(\alph*)]
+\item Signal part:
 \[
-\text{(a)}\ \begin{pmatrix}3/5 & 0\\ 0 & 3/5\end{pmatrix}\begin{pmatrix}4\\-2\end{pmatrix} = \begin{pmatrix}12/5\\-6/5\end{pmatrix}, \qquad
-\text{(b)}\ \begin{pmatrix}4/5 & 0\\ 0 & 4/5\end{pmatrix}\begin{pmatrix}-1/2\\1\end{pmatrix} = \begin{pmatrix}-2/5\\4/5\end{pmatrix},
+\tfrac35 I\,\mathbf{x}_0 = \begin{pmatrix}3/5 & 0\\ 0 & 3/5\end{pmatrix}\begin{pmatrix}4\\-2\end{pmatrix} = \begin{pmatrix}(3/5)(4) + (0)(-2)\\ (0)(4) + (3/5)(-2)\end{pmatrix} = \begin{pmatrix}12/5\\-6/5\end{pmatrix}.
 \]
+\item Noise part:
 \[
-\text{(c)}\ \mathbf{x}_2 = \begin{pmatrix}12/5 - 2/5\\ -6/5 + 4/5\end{pmatrix} = \begin{pmatrix}2\\-2/5\end{pmatrix}.
+\tfrac45 I\,\boldsymbol\varepsilon = \begin{pmatrix}4/5 & 0\\ 0 & 4/5\end{pmatrix}\begin{pmatrix}-1/2\\1\end{pmatrix} = \begin{pmatrix}-2/5\\4/5\end{pmatrix}.
 \]
-Coordinate 1 equals the scalar $x_2 = 2$ from Question 4.
+\item Add the two parts:
+\[
+\mathbf{x}_2 = \begin{pmatrix}12/5\\-6/5\end{pmatrix} + \begin{pmatrix}-2/5\\4/5\end{pmatrix} = \begin{pmatrix}2\\-2/5\end{pmatrix}.
+\]
+Coordinate 1 equals the scalar $x_2 = 2$ from Question 4, because pixel 1 uses the same $x_0 = 4$ and $\varepsilon = -\tfrac12$.
+\end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
+
+\textit{Ideas used.} An image is stored as one long list of numbers, one per pixel. That list is a \emph{vector}. A \emph{matrix} times a vector makes a new vector: each new entry is a row of the matrix ``dotted'' with the vector (multiply matching entries, then add). The \emph{identity matrix} $I$ has 1s on its diagonal and 0s elsewhere, so $I\mathbf{x} = \mathbf{x}$.
 
 \textbf{Formula 7: the forward process on a vector (an image).}
 \[
@@ -418,7 +477,7 @@ Symbol & Meaning \\
 \midrule
 $\mathbf{x}_0$ & The clean image, written as one long list of pixel values (a vector with $d$ entries). \\
 $\mathbf{x}_t$ & The noisy image after $t$ steps. \\
-$I$ & The identity matrix: 1s on the diagonal, 0s elsewhere. Multiplying by $I$ changes nothing. \\
+$I$ & The identity matrix. Multiplying by $I$ changes nothing. \\
 $\boldsymbol\varepsilon$ & A list of $d$ independent standard random numbers, one per pixel. \\
 $(1-\bar\alpha_t)\,I$ & The covariance: every pixel has noise variance $1-\bar\alpha_t$, and no two pixels' noises are linked. \\
 \bottomrule
@@ -428,13 +487,11 @@ $(1-\bar\alpha_t)\,I$ & The covariance: every pixel has noise variance $1-\bar\a
 
 \textit{When it holds.} When the noise factor is a number times $I$ (isotropic noise). That is the DDPM choice.
 
-\textit{Special values.} If a pixel's noise entry is 0 (not the case here), only the shrink acts on it. As $\bar\alpha_t \to 0$, the whole image turns into a cloud of standard noise around the origin.
+\textit{Special values.} If a pixel's noise entry is 0, only the shrink acts on it. As $\bar\alpha_t \to 0$, the whole image turns into a cloud of standard noise around the origin.
 
-\textit{Steps.} Each row of a matrix--vector product is a dot product. Row 1 of (a): $\tfrac35\cdot 4 + 0\cdot(-2) = \tfrac{12}{5}$. The zero means pixel 2 does not leak into pixel 1. Pixel 1 uses the same numbers as the scalar case ($x_0 = 4$, $\varepsilon = -\tfrac12$), so it gives the same answer. Pixel 2 gets its own noise and its own result.
+\textit{Why the zeros matter.} In row 1 of (a), pixel 2's value is multiplied by 0. So pixel 2 has no effect on pixel 1. The off-diagonal zeros are what keep pixels from mixing.
 
 \subsection*{Question 8: Which noise factor could DDPM use?}
-
-\textit{Tests the same skill as Notes Problem 3 and Slide Q2, plus the ``non-diagonal factor'' box: the factor $L$ must be $\sqrt{1-\bar\alpha_t}\,I$, and $L$ is not the same thing as $\Sigma$.}
 
 At $t=2$ in our schedule, a model writes the noise part as $L\boldsymbol\varepsilon$. Four students propose a matrix $L$:
 \[
@@ -449,17 +506,25 @@ L_D = \begin{pmatrix}12/25&16/25\\16/25&12/25\end{pmatrix}.
 \end{enumerate}
 
 \textbf{Answer.}\par\nopagebreak
+
+Target. Formula: DDPM needs $LL^{\mathsf T} = \Sigma = (1-\bar\alpha_2)I = \tfrac{16}{25}I$, so $L = \sqrt{1-\bar\alpha_2}\,I = \tfrac45 I$.
 \begin{enumerate}[label=(\alph*)]
-\item $L_A = \tfrac45 I$.
+\item $L_A = \tfrac45 I$. Check: $L_AL_A^{\mathsf T} = \left(\tfrac45\right)^2 I = \tfrac{16}{25}I$. Correct.
 \item
 \begin{itemize}[leftmargin=1.2em]
-\item $L_B$ is the covariance, not its square root. It gives $L_BL_B^{\mathsf T} = \tfrac{256}{625}I$, so each pixel gets too little noise.
-\item $L_C$ gives $L_CL_C^{\mathsf T} = \begin{pmatrix}16/25&0\\0&9/25\end{pmatrix}$. Pixels stay separate, but pixel 2 gets less noise than the schedule says.
-\item $L_D$ gives $L_DL_D^{\mathsf T} = \begin{pmatrix}16/25&384/625\\384/625&16/25\end{pmatrix}$. Each pixel has the right variance, but the pixels' noises are linked. Also $L_D\begin{pmatrix}1\\0\end{pmatrix} = \begin{pmatrix}12/25\\16/25\end{pmatrix}$: noise drawn for pixel 1 leaks into pixel 2.
+\item $L_B$: $L_BL_B^{\mathsf T} = \left(\tfrac{16}{25}\right)^2 I = \tfrac{256}{625}I$. Each pixel gets variance $0.41$ instead of $0.64$: too little noise. The student used the variance where the width belongs.
+\item $L_C$: $L_CL_C^{\mathsf T} = \begin{pmatrix}(4/5)^2&0\\0&(3/5)^2\end{pmatrix} = \begin{pmatrix}16/25&0\\0&9/25\end{pmatrix}$. Pixels stay separate, but pixel 2 gets less noise than the schedule says.
+\item $L_D$:
+\[
+L_DL_D^{\mathsf T} = \begin{pmatrix}(12/25)^2 + (16/25)^2 & 2\cdot\tfrac{12}{25}\cdot\tfrac{16}{25}\\ 2\cdot\tfrac{12}{25}\cdot\tfrac{16}{25} & (12/25)^2 + (16/25)^2\end{pmatrix} = \begin{pmatrix}16/25&384/625\\384/625&16/25\end{pmatrix}.
+\]
+Each pixel has the right variance, but the off-diagonal entries are not zero, so the pixels' noises are linked. Also $L_D\begin{pmatrix}1\\0\end{pmatrix} = \begin{pmatrix}12/25\\16/25\end{pmatrix}$: noise drawn for pixel 1 leaks into pixel 2.
 \end{itemize}
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
+
+\textit{Ideas used.} The \emph{covariance matrix} $\Sigma$ summarises the noise of a whole image. Its diagonal entries are each pixel's variance. Its off-diagonal entries say how much two pixels' noises move together (their \emph{correlation}). If an off-diagonal entry is positive, when pixel 1 gets pushed up by noise, pixel 2 also tends to be pushed up.
 
 \textbf{Formula 8: a Gaussian draw in many dimensions.}
 \[
@@ -473,7 +538,7 @@ Symbol & Meaning \\
 $\boldsymbol\mu$ & The centre of the cloud (one value per pixel). \\
 $L$ & The ``noise shaper'': a matrix that turns plain independent noise into the noise you want. \\
 $\boldsymbol\varepsilon$ & Plain noise: independent standard random numbers. \\
-$\Sigma$ & The covariance matrix. Diagonal entries are each pixel's variance. Off-diagonal entries say how much two pixels' noises move together. \\
+$\Sigma$ & The covariance matrix. \\
 $L^{\mathsf T}$ & $L$ flipped across its diagonal (transpose). \\
 \bottomrule
 \end{tabular}
@@ -484,11 +549,9 @@ $L^{\mathsf T}$ & $L$ flipped across its diagonal (transpose). \\
 
 \textit{Special values.} If $L$ is diagonal, pixels never mix. If $L$ is $\sigma I$, every pixel also gets the same amount of noise. If an off-diagonal entry of $L$ is nonzero, one pixel's noise spills into another.
 
-\textit{How to spot the right one.} DDPM needs $\Sigma = (1-\bar\alpha_2) I = \tfrac{16}{25}I$. The square root of that is $\tfrac45 I$. A common slip is to put the variance $\tfrac{16}{25}$ where the width $\tfrac45$ belongs ($L_B$). $L_D$ is the sneaky one. Each pixel alone looks fine, because $(12/25)^2 + (16/25)^2 = 16/25$. But the off-diagonal entries are not zero, so the pixels' noises are correlated. In an image, that would make neighbouring pixels get noise that ``moves together'', which is not what the forward process says.
+\textit{Why DDPM wants $\sigma I$.} With $\sigma I$, every pixel gets its own noise and the same amount of it. Then every formula on an image is just the one-pixel formula repeated, which keeps the maths simple and exact. $L_D$ is the sneaky case: each pixel alone looks fine, because $(12/25)^2 + (16/25)^2 = 16/25$. But the noise is shared between pixels, so the image would get noise that ``moves together'' in neighbouring pixels. That is not the forward process DDPM defines, so none of its formulas would hold.
 
 \subsection*{Question 9: Covariance, inverse, determinant, quadratic form}
-
-\textit{Tests the same skill as Notes Problem 4: work with $\Sigma$, $\Sigma^{-1}$, $|\Sigma|$, and see that the quadratic form is just $\|\boldsymbol\varepsilon\|^2$.}
 
 Use $\mathbf{x}_0$, $\boldsymbol\varepsilon$, and $\mathbf{x}_2$ from Question 7.
 \begin{enumerate}[label=(\alph*)]
@@ -501,11 +564,41 @@ Use $\mathbf{x}_0$, $\boldsymbol\varepsilon$, and $\mathbf{x}_2$ from Question 7
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item $\boldsymbol\mu = \begin{pmatrix}12/5\\-6/5\end{pmatrix}$, $\Sigma = \tfrac{16}{25}I$, $\Sigma^{-1} = \tfrac{25}{16}I$, $|\Sigma| = \left(\tfrac{16}{25}\right)^2 = \tfrac{256}{625}$.
-\item $\mathbf{x}_2 - \boldsymbol\mu = \begin{pmatrix}-2/5\\4/5\end{pmatrix}$. Quadratic form $= \tfrac{25}{16}\left(\tfrac{4}{25} + \tfrac{16}{25}\right) = \tfrac{25}{16}\cdot\tfrac{20}{25} = \tfrac54$.
-\item $\boldsymbol\varepsilon^{\mathsf T}\boldsymbol\varepsilon = \tfrac14 + 1 = \tfrac54$. Same number.
-\item $\log q = -\log(2\pi) - \tfrac12\log\tfrac{256}{625} - \tfrac58 \approx -1.838 + 0.446 - 0.625 = -2.017$.
-\item $\log|\Sigma| = 1600\,\ln\tfrac{16}{25} \approx -714.06$. The determinant itself is about $e^{-714}$, far too small for a computer to store.
+\item Formulas: $\boldsymbol\mu = \sqrt{\bar\alpha_2}\,\mathbf{x}_0$, $\Sigma = (1-\bar\alpha_2)I$, $(\sigma^2 I)^{-1} = \tfrac{1}{\sigma^2}I$, $|\sigma^2 I_d| = (\sigma^2)^d$.
+\[
+\boldsymbol\mu = \tfrac35\begin{pmatrix}4\\-2\end{pmatrix} = \begin{pmatrix}12/5\\-6/5\end{pmatrix},\quad
+\Sigma = \tfrac{16}{25}I,\quad
+\Sigma^{-1} = \tfrac{25}{16}I,\quad
+|\Sigma| = \left(\tfrac{16}{25}\right)^2 = \tfrac{256}{625}.
+\]
+\item Residual:
+\[
+\mathbf{x}_2 - \boldsymbol\mu = \begin{pmatrix}2 - 12/5\\ -2/5 + 6/5\end{pmatrix} = \begin{pmatrix}-2/5\\4/5\end{pmatrix}.
+\]
+Quadratic form, in three moves (apply $\Sigma^{-1}$, transpose, multiply):
+\[
+\Sigma^{-1}(\mathbf{x}_2 - \boldsymbol\mu) = \tfrac{25}{16}\begin{pmatrix}-2/5\\4/5\end{pmatrix} = \begin{pmatrix}-5/8\\5/4\end{pmatrix}, \qquad
+\begin{pmatrix}-2/5 & 4/5\end{pmatrix}\begin{pmatrix}-5/8\\5/4\end{pmatrix} = \tfrac14 + 1 = \tfrac54 .
+\]
+\item $\boldsymbol\varepsilon^{\mathsf T}\boldsymbol\varepsilon = \left(-\tfrac12\right)^2 + 1^2 = \tfrac54$. Same number. Proof that it always holds:
+\begin{align*}
+(\mathbf{x}_t-\boldsymbol\mu)^{\mathsf T}\Sigma^{-1}(\mathbf{x}_t-\boldsymbol\mu)
+&= \left(\sqrt{1-\bar\alpha_t}\,\boldsymbol\varepsilon\right)^{\mathsf T}\left(\tfrac{1}{1-\bar\alpha_t}I\right)\left(\sqrt{1-\bar\alpha_t}\,\boldsymbol\varepsilon\right) && \text{(Formula 7: residual } = \sqrt{1-\bar\alpha_t}\,\boldsymbol\varepsilon\text{)}\\
+&= \frac{\sqrt{1-\bar\alpha_t}\cdot\sqrt{1-\bar\alpha_t}}{1-\bar\alpha_t}\;\boldsymbol\varepsilon^{\mathsf T} I\,\boldsymbol\varepsilon && \text{(pull the numbers out)}\\
+&= \boldsymbol\varepsilon^{\mathsf T}\boldsymbol\varepsilon . && \text{(the numbers cancel; } I\boldsymbol\varepsilon = \boldsymbol\varepsilon\text{)}
+\end{align*}
+\item Formula: take the log of the density (Formula 9) with $d = 2$.
+\begin{align*}
+\log q &= \log\!\left((2\pi)^{-d/2}\right) + \log\!\left(|\Sigma|^{-1/2}\right) + \log\!\left(\exp\!\left(-\tfrac12 Q\right)\right) && (Q = \text{quadratic form})\\
+&= -\tfrac{d}{2}\log(2\pi) - \tfrac12\log|\Sigma| - \tfrac12 Q && \text{(log of a power; log undoes exp)}\\
+&= -\log(2\pi) - \tfrac12\log\tfrac{256}{625} - \tfrac12\cdot\tfrac54 && \text{(plug in)}\\
+&\approx -1.838 + 0.446 - 0.625 = -2.017 .
+\end{align*}
+\item Formula: $\log|\sigma^2 I_d| = \log\left((\sigma^2)^d\right) = d\,\log\sigma^2$.
+\[
+\log|\Sigma| = 1600\,\ln\tfrac{16}{25} = 1600 \times (-0.4463) \approx -714.06 .
+\]
+The determinant itself is about $e^{-714} \approx 10^{-310}$, which is too small for a computer to store as an ordinary number. Its log is a normal-sized number.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
@@ -521,27 +614,25 @@ Symbol & Meaning \\
 \midrule
 $d$ & Number of pixels. \\
 $|\Sigma|$ & Determinant of the covariance. For $\sigma^2 I$ it is $(\sigma^2)^d$. Think of it as the ``volume'' of the noise cloud. \\
-$\Sigma^{-1}$ & Inverse covariance. For $\sigma^2 I$ it is $\tfrac{1}{\sigma^2} I$ (flip each diagonal entry). \\
+$\Sigma^{-1}$ & Inverse covariance: the matrix that undoes $\Sigma$. For $\sigma^2 I$ it is $\tfrac{1}{\sigma^2} I$ (flip each diagonal entry). \\
 $\mathbf{x}-\boldsymbol\mu$ & The residual: how far the image is from the centre. \\
 $(\mathbf{x}-\boldsymbol\mu)^{\mathsf T}\Sigma^{-1}(\mathbf{x}-\boldsymbol\mu)$ & The quadratic form: a squared distance, measured in units of the noise width. \\
 \bottomrule
 \end{tabular}
 
-\textit{What it says.} An image is likely when it is close to the centre, where ``close'' is measured in noise widths. The number in front just makes the total probability equal 1.
+\textit{What it says.} An image is likely when it is close to the centre, where ``close'' is measured in noise widths. The numbers in front only make the total probability equal 1. A bigger cloud (bigger $|\Sigma|$) spreads the same total probability over more room, so the density at each point is lower.
 
 \textit{When it holds.} For any Gaussian with an invertible covariance.
 
 \textit{Special values.} At $\mathbf{x} = \boldsymbol\mu$ the quadratic form is 0 and the density is highest. As the image moves far away, the quadratic form grows and the density drops toward 0. If $\sigma^2 \to 0$, the cloud squeezes to a point: $|\Sigma| \to 0$ and $\Sigma^{-1}$ blows up.
 
-\textit{Why (c) must hold.} From Formula 7, the residual is $\mathbf{x}_2 - \boldsymbol\mu = \sqrt{1-\bar\alpha_2}\,\boldsymbol\varepsilon$. The quadratic form multiplies by $\Sigma^{-1} = \tfrac{1}{1-\bar\alpha_2}I$. The factor $(1-\bar\alpha_2)$ from the two residuals cancels the $\tfrac{1}{1-\bar\alpha_2}$. What is left is $\boldsymbol\varepsilon^{\mathsf T}\boldsymbol\varepsilon$. So the density of a noisy image depends only on the squared length of the noise that made it.
+\textit{Why the quadratic form uses $\Sigma^{-1}$.} Dividing by the variance turns a distance in ``pixel units'' into a distance in ``noise-width units''. A residual of $0.4$ is large if the noise width is $0.1$, but small if the noise width is $10$. For one pixel, the quadratic form is just $\left(\tfrac{x-\mu}{\sigma}\right)^2$, which is $\varepsilon^2$. Part (c) is the same fact for a whole image.
 
-\textit{Steps for (d).} Take the log of Formula 9 with $d = 2$: $\log q = -\tfrac{2}{2}\log(2\pi) - \tfrac12\log|\Sigma| - \tfrac12\cdot\tfrac54$. Note $\log\tfrac{256}{625} \approx -0.8926$, so $-\tfrac12$ of it is $+0.446$.
+\textit{About the negative log density in (d).} A density is not a probability, so it can be bigger or smaller than 1. Its log can be any sign. What matters is comparing values: a higher log density means a more likely image.
 
-\textit{Why (e) matters.} $\left(\tfrac{16}{25}\right)^{1600}$ is a number with over 300 zeros after the decimal point. Logs turn it into a normal-sized number. Later (Question 24) you will see that the score does not need this constant at all.
+\textit{Why (e) matters.} Logs turn tiny products into ordinary sums. Later (Question 24) you will see that the score does not need these constants at all.
 
 \subsection*{Question 10: Which noisy image is most likely?}
-
-\textit{Tests the idea behind Notes Problem 4 from the other side: you must see that the density only cares about $\|\boldsymbol\varepsilon\|^2$.}
 
 All three noisy images below were made at $t = 2$ from the same clean $\mathbf{x}_0 = \begin{pmatrix}4\\-2\end{pmatrix}$:
 \[
@@ -551,23 +642,25 @@ All three noisy images below were made at $t = 2$ from the same clean $\mathbf{x
 \]
 Rank them by $q(\mathbf{x}_2 \mid \mathbf{x}_0)$, from most likely to least likely. Do not compute the full density.
 
-\textbf{Answer.} (c) is the most likely. (a) and (b) are tied.
+\textbf{Answer.}\par\nopagebreak
+
+Formula: solve Formula 7 for the noise, $\boldsymbol\varepsilon = \dfrac{\mathbf{x}_2 - \boldsymbol\mu}{\sqrt{1-\bar\alpha_2}}$, with $\boldsymbol\mu = \begin{pmatrix}12/5\\-6/5\end{pmatrix}$ and $\sqrt{1-\bar\alpha_2} = \tfrac45$. Then use quadratic form $= \|\boldsymbol\varepsilon\|^2$ (Question 9(c)).
+\begin{itemize}[leftmargin=1.2em]
+\item (a): $\boldsymbol\varepsilon = \tfrac54\begin{pmatrix}16/5 - 12/5\\ -6/5 + 6/5\end{pmatrix} = \tfrac54\begin{pmatrix}4/5\\0\end{pmatrix} = \begin{pmatrix}1\\0\end{pmatrix}$, so $\|\boldsymbol\varepsilon\|^2 = 1$.
+\item (b): $\boldsymbol\varepsilon = \tfrac54\begin{pmatrix}72/25 - 60/25\\ -14/25 + 30/25\end{pmatrix} = \tfrac54\begin{pmatrix}12/25\\16/25\end{pmatrix} = \begin{pmatrix}3/5\\4/5\end{pmatrix}$, so $\|\boldsymbol\varepsilon\|^2 = \tfrac{9}{25} + \tfrac{16}{25} = 1$.
+\item (c): $\boldsymbol\varepsilon = \tfrac54\begin{pmatrix}14/5 - 12/5\\ -4/5 + 6/5\end{pmatrix} = \tfrac54\begin{pmatrix}2/5\\2/5\end{pmatrix} = \begin{pmatrix}1/2\\1/2\end{pmatrix}$, so $\|\boldsymbol\varepsilon\|^2 = \tfrac14 + \tfrac14 = \tfrac12$.
+\end{itemize}
+Ranking: (c) is the most likely. (a) and (b) are tied.
 
 \textbf{Explanation.}\par\nopagebreak
 
-Recover the noise for each image by flipping Formula 7: $\boldsymbol\varepsilon = (\mathbf{x}_2 - \boldsymbol\mu)/\tfrac45$, with $\boldsymbol\mu = \begin{pmatrix}12/5\\-6/5\end{pmatrix}$.
-\begin{itemize}[leftmargin=1.2em]
-\item (a): residual $\begin{pmatrix}4/5\\0\end{pmatrix}$, so $\boldsymbol\varepsilon = \begin{pmatrix}1\\0\end{pmatrix}$ and $\|\boldsymbol\varepsilon\|^2 = 1$.
-\item (b): residual $\begin{pmatrix}12/25\\16/25\end{pmatrix}$, so $\boldsymbol\varepsilon = \begin{pmatrix}3/5\\4/5\end{pmatrix}$ and $\|\boldsymbol\varepsilon\|^2 = \tfrac{9}{25} + \tfrac{16}{25} = 1$.
-\item (c): residual $\begin{pmatrix}2/5\\2/5\end{pmatrix}$, so $\boldsymbol\varepsilon = \begin{pmatrix}1/2\\1/2\end{pmatrix}$ and $\|\boldsymbol\varepsilon\|^2 = \tfrac12$.
-\end{itemize}
-By Question 9(c), the quadratic form equals $\|\boldsymbol\varepsilon\|^2$. Everything else in the density is the same for all three. A smaller quadratic form means a larger density. So (c) wins. (a) and (b) point in different directions but have the same noise length, so they have the same density. With isotropic noise, only distance from the centre matters, not direction.
+In Formula 9, the only part that changes between the three images is the quadratic form. Everything in front ($2\pi$, $|\Sigma|$) is the same, because all three share the same $t$ and the same $\mathbf{x}_0$. The density is $\exp(-\tfrac12 \times \text{quadratic form})$ times a constant, so a smaller quadratic form means a larger density. That is why we can rank without computing the full density.
+
+(a) and (b) point in different directions but have the same noise length, so they have the same density. With isotropic noise ($\Sigma = \sigma^2 I$), the noise cloud is perfectly round. On a round cloud, only distance from the centre matters, not direction. If $\Sigma$ had unequal or linked entries (like $L_C$ or $L_D$ in Question 8), the cloud would be stretched, and direction would matter.
 % ============================================================
 \section{Part D: The reverse process and the true posterior}
 
 \subsection*{Question 11: Adding precisions}
-
-\textit{Tests the same skill as the ``Posterior mean, from two precisions'' slide (slide 17) and the variance half of Notes Problem 5.}
 
 We want the true reverse step $q(x_1 \mid x_2, x_0)$ for our schedule.
 \begin{enumerate}[label=(\alph*)]
@@ -579,13 +672,24 @@ We want the true reverse step $q(x_1 \mid x_2, x_0)$ for our schedule.
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item Kernel: $\dfrac{\alpha_2}{\beta_2} = \dfrac{9/16}{7/16} = \dfrac97$. Marginal: $\dfrac{1}{1-\bar\alpha_1} = \dfrac{25}{9}$.
-\item $\lambda = \tfrac97 + \tfrac{25}{9} = \tfrac{81 + 175}{63} = \tfrac{256}{63}$, so $\tilde\beta_2 = \tfrac{63}{256} \approx 0.246$ and $\sqrt{\tilde\beta_2} = \tfrac{3\sqrt7}{16} \approx 0.496$.
-\item $\dfrac{9/25}{16/25}\cdot\dfrac{7}{16} = \dfrac{9}{16}\cdot\dfrac{7}{16} = \dfrac{63}{256}$. Same.
-\item $\beta_2 = 0.4375$ and $1-\bar\alpha_1 = 0.36$. Each fact alone leaves some doubt about $x_1$. Using both facts together leaves less doubt, so the combined variance is smaller than either.
+\item Formulas: kernel precision $= \dfrac{\alpha_t}{\beta_t}$, marginal precision $= \dfrac{1}{1-\bar\alpha_{t-1}}$. With $t = 2$:
+\[
+\frac{\alpha_2}{\beta_2} = \frac{9/16}{7/16} = \frac97, \qquad \frac{1}{1-\bar\alpha_1} = \frac{1}{9/25} = \frac{25}{9}.
+\]
+\item Formula: $\lambda = \dfrac{\alpha_t}{\beta_t} + \dfrac{1}{1-\bar\alpha_{t-1}}$, $\tilde\beta_t = \dfrac1\lambda$.
+\[
+\lambda = \frac97 + \frac{25}{9} = \frac{81 + 175}{63} = \frac{256}{63}, \qquad \tilde\beta_2 = \frac{63}{256} \approx 0.246, \qquad \sqrt{\tilde\beta_2} = \frac{\sqrt{63}}{16} = \frac{3\sqrt7}{16} \approx 0.496 .
+\]
+\item Formula: $\tilde\beta_t = \dfrac{1-\bar\alpha_{t-1}}{1-\bar\alpha_t}\,\beta_t$.
+\[
+\tilde\beta_2 = \frac{9/25}{16/25}\cdot\frac{7}{16} = \frac{9}{16}\cdot\frac{7}{16} = \frac{63}{256}. \quad \text{Same.}
+\]
+\item $\beta_2 = 0.4375$ and $1-\bar\alpha_1 = 0.36$, but $\tilde\beta_2 \approx 0.246$. Each fact alone leaves some doubt about $x_1$. Using both facts together leaves less doubt, so the combined variance is smaller than either.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
+
+\textit{Ideas used.} The \emph{posterior} is what you believe about an unknown after seeing some evidence. Here the unknown is $x_1$ and the evidence is $x_2$ and $x_0$. Bayes' rule says: to combine two pieces of evidence, multiply their densities. Each density here is a bell curve in $x_1$, and multiplying two bell curves gives another bell curve. \emph{Precision} is $1/\text{variance}$: a high precision means a narrow curve, so you are sure. When two bell curves are multiplied, their precisions add.
 
 \textbf{Formula 10: posterior precision and variance.}
 \[
@@ -596,24 +700,24 @@ We want the true reverse step $q(x_1 \mid x_2, x_0)$ for our schedule.
 \toprule
 Symbol & Meaning \\
 \midrule
-$\lambda$ & Precision of the posterior. Precision means $1/\text{variance}$: high precision means you are sure. \\
+$\lambda$ & Precision of the posterior. \\
 $\alpha_t/\beta_t$ & Precision about $x_{t-1}$ that comes from seeing $x_t$. \\
 $1/(1-\bar\alpha_{t-1})$ & Precision about $x_{t-1}$ that comes from knowing $x_0$. \\
 $\tilde\beta_t$ & Posterior variance (``beta tilde''): leftover doubt about $x_{t-1}$ when you know both $x_t$ and $x_0$. \\
 \bottomrule
 \end{tabular}
 
-\textit{What it says.} When two Gaussian clues about the same unknown are combined, their precisions add. Adding precisions means the variances combine to something smaller than each.
+\textit{What it says.} Two clues about the same unknown: add their precisions. Adding precisions makes the combined variance smaller than each.
 
 \textit{When it holds.} When both clues are Gaussian in $z$ with fixed variances. The DDPM forward process is linear and Gaussian, so this is always true here.
 
 \textit{Special values.} At $t=1$, $\bar\alpha_0 = 1$, so $1-\bar\alpha_0 = 0$. The ``knowing $x_0$'' precision becomes infinite and $\tilde\beta_1 = 0$ (Question 14). As $\beta_t \to 0$, the kernel clue becomes perfectly sharp and $\tilde\beta_t \to 0$ too.
 
-\textit{Why the kernel gives $\alpha_t/\beta_t$ and not $1/\beta_t$.} The kernel says $x_t = \sqrt{\alpha_t}\,z + \text{noise of variance }\beta_t$. To learn about $z$ you divide by $\sqrt{\alpha_t}$, which divides the variance by $\alpha_t$. So the variance about $z$ is $\beta_t/\alpha_t$, and the precision is $\alpha_t/\beta_t$.
+\textit{Why the kernel gives $\alpha_t/\beta_t$ and not $1/\beta_t$.} The kernel says $x_t = \sqrt{\alpha_t}\,z + \text{noise of variance }\beta_t$. To learn about $z$, divide by $\sqrt{\alpha_t}$: $\tfrac{x_t}{\sqrt{\alpha_t}} = z + \tfrac{\text{noise}}{\sqrt{\alpha_t}}$. By the scaling fact (Question 5), this divides the noise variance by $\alpha_t$. So the variance about $z$ is $\beta_t/\alpha_t$, and the precision is $\alpha_t/\beta_t$.
+
+\textit{Why the two forms of $\lambda$ agree.} Put the sum over one denominator: $\lambda = \dfrac{\alpha_t(1-\bar\alpha_{t-1}) + \beta_t}{\beta_t(1-\bar\alpha_{t-1})}$. The top is exactly Formula 6, which equals $1-\bar\alpha_t$.
 
 \subsection*{Question 12: The posterior mean, and a coincidence that disappears}
-
-\textit{Tests the same skill as Notes Problem 5 and the ``Plug in the toy numbers'' slide. It also checks that you know why the two weights were equal in the lecture.}
 
 Take $x_0 = 4$ and $x_2 = 2$ (from Question 4).
 \begin{enumerate}[label=(\alph*)]
@@ -624,11 +728,24 @@ Take $x_0 = 4$ and $x_2 = 2$ (from Question 4).
 \end{enumerate}
 
 \textbf{Answer.}\par\nopagebreak
+
+Formula: $\tilde\mu_t = A\,x_0 + B\,x_t$ with $A = \dfrac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1-\bar\alpha_t}$ and $B = \dfrac{\sqrt{\alpha_t}\,(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}$.
 \begin{enumerate}[label=(\alph*)]
-\item Weight on $x_0$: $\dfrac{\sqrt{\bar\alpha_1}\,\beta_2}{1-\bar\alpha_2} = \dfrac{(4/5)(7/16)}{16/25} = \dfrac{35}{64}$. Weight on $x_2$: $\dfrac{\sqrt{\alpha_2}\,(1-\bar\alpha_1)}{1-\bar\alpha_2} = \dfrac{(3/4)(9/25)}{16/25} = \dfrac{27}{64}$.
-\item $\tilde\mu_2 = \tfrac{35}{64}\cdot 4 + \tfrac{27}{64}\cdot 2 = \tfrac{140 + 54}{64} = \tfrac{97}{32} \approx 3.031$.
-\item In the lecture $\sqrt{\bar\alpha_1} = \sqrt{\alpha_2}$ and $\beta_2 = 1-\bar\alpha_1$, because both steps used $\beta = \tfrac15$. Here $\sqrt{\bar\alpha_1} = \tfrac45 \ne \tfrac34 = \sqrt{\alpha_2}$ and $\beta_2 = \tfrac{7}{16} \ne \tfrac{9}{25} = 1-\bar\alpha_1$. Equal weights were a coincidence of that schedule.
-\item $\dfrac{13/5 - 97/32}{3\sqrt7/16} = -\dfrac{23}{10\sqrt7} \approx -0.87$. The reverse step aims at the average $x_1$ over all paths that could have produced this $x_2$ from this $x_0$, not at one stored path.
+\item Plug in $\sqrt{\bar\alpha_1} = \tfrac45$, $\beta_2 = \tfrac{7}{16}$, $\sqrt{\alpha_2} = \tfrac34$, $1-\bar\alpha_1 = \tfrac{9}{25}$, $1-\bar\alpha_2 = \tfrac{16}{25}$:
+\[
+A = \frac{(4/5)(7/16)}{16/25} = \frac{7}{20}\cdot\frac{25}{16} = \frac{35}{64}, \qquad
+B = \frac{(3/4)(9/25)}{16/25} = \frac{27}{100}\cdot\frac{25}{16} = \frac{27}{64}.
+\]
+\item Plug the weights, $x_0 = 4$ and $x_2 = 2$ into $\tilde\mu_2 = A\,x_0 + B\,x_2$:
+\[
+\tilde\mu_2 = \tfrac{35}{64}\cdot 4 + \tfrac{27}{64}\cdot 2 = \tfrac{140 + 54}{64} = \tfrac{194}{64} = \tfrac{97}{32} \approx 3.031 .
+\]
+\item The weights are equal only if $\sqrt{\bar\alpha_{1}}\,\beta_2 = \sqrt{\alpha_2}\,(1-\bar\alpha_1)$. In the lecture both steps used $\beta = \tfrac15$, so $\sqrt{\bar\alpha_1} = \sqrt{\alpha_2}$ and $\beta_2 = 1-\bar\alpha_1$, and both sides matched. Here $\sqrt{\bar\alpha_1} = \tfrac45 \ne \tfrac34 = \sqrt{\alpha_2}$ and $\beta_2 = \tfrac{7}{16} \ne \tfrac{9}{25} = 1-\bar\alpha_1$. Equal weights were a coincidence of that schedule.
+\item Formula (Formula 1 turned around): number of standard deviations $= \dfrac{x_1 - \tilde\mu_2}{\sqrt{\tilde\beta_2}}$.
+\[
+\frac{13/5 - 97/32}{3\sqrt7/16} = \frac{(416 - 485)/160}{3\sqrt7/16} = -\frac{69}{160}\cdot\frac{16}{3\sqrt7} = -\frac{23}{10\sqrt7} \approx -0.87 .
+\]
+The reverse step aims at the average $x_1$ over all paths that could have produced this $x_2$ from this $x_0$, not at one stored path.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
@@ -645,26 +762,24 @@ Symbol & Meaning \\
 $\tilde\mu_t$ & The best guess (average) for $x_{t-1}$, given $x_t$ and $x_0$. \\
 $x_0$ & The clean pixel. \\
 $x_t$ & The noisy pixel at step $t$. \\
-First weight & How much to trust the clean pixel. \\
-Second weight & How much to trust the current noisy pixel. \\
+First weight ($A$) & How much to trust the clean pixel. \\
+Second weight ($B$) & How much to trust the current noisy pixel. \\
 \bottomrule
 \end{tabular}
 
-\textit{What it says.} The best guess for the previous step is a weighted mix of ``where we started'' and ``where we are now''. Each weight comes from the precisions in Question 11.
+\textit{What it says.} The best guess for the previous step is a mix of ``where we started'' and ``where we are now''. Each weight comes from the precisions in Question 11: the clue you are more sure about gets more weight.
 
 \textit{When it holds.} For the DDPM forward process, which is linear and Gaussian. It needs $x_0$, which the network does not have at sampling time. That is why Question 15 rewrites it in terms of noise.
 
 \textit{Special values.} At $t = 1$ ($\bar\alpha_0 = 1$): the weight on $x_0$ is $1$ and the weight on $x_1$ is $0$, so the guess is exactly $x_0$. When $\beta_t$ is tiny, the weight on $x_0$ is tiny: one small step back barely needs the clean image, so the guess stays close to $x_t$.
 
-\textit{Steps.} (a) Numerators: $\tfrac45\cdot\tfrac{7}{16} = \tfrac{7}{20}$ and $\tfrac34\cdot\tfrac{9}{25} = \tfrac{27}{100}$. Dividing by $\tfrac{16}{25}$ means multiplying by $\tfrac{25}{16}$: $\tfrac{7}{20}\cdot\tfrac{25}{16} = \tfrac{35}{64}$ and $\tfrac{27}{100}\cdot\tfrac{25}{16} = \tfrac{27}{64}$.
+\textit{Why the answer lies between the two clues.} $x_1$ must be ``on the way'' from $x_0 = 4$ to $x_2 = 2$. The posterior mean $3.03$ sits between them. The weight on $x_0$ ($\tfrac{35}{64}$) is a bit larger than the weight on $x_2$ ($\tfrac{27}{64}$), because step 2 adds a lot of noise ($\beta_2 = 0.4375$), which makes $x_2$ a weaker clue.
 
-(c) is the point of this question. If you had memorised ``the two weights are equal'', this schedule would catch you. Always compute each weight from the formula.
+\textit{Why the posterior aims at an average, not at the stored $x_1$.} Question 4(d) showed many different paths reach the same $x_2$. Given only $x_2$ and $x_0$, nobody can tell which path happened. The fair target is the average over all of them, with some spread $\tilde\beta_2$ around it. The stored path value $2.6$ is just one of those paths, about $0.87$ standard deviations from the average. That is a very normal distance.
 
-(d) Difference: $\tfrac{13}{5} - \tfrac{97}{32} = \tfrac{416 - 485}{160} = -\tfrac{69}{160}$. Divide by the width $\tfrac{3\sqrt7}{16}$: $-\tfrac{69}{160}\cdot\tfrac{16}{3\sqrt7} = -\tfrac{23}{10\sqrt7}$. Question 4(d) showed many paths reach the same $x_2$. The posterior averages over all of them.
+\textit{Why (c) matters.} If you had memorised ``the two weights are equal'', this schedule would catch you. Always compute each weight from the formula.
 
 \subsection*{Question 13: The same posterior on two pixels}
-
-\textit{Tests the same skill as the ``same posterior on the vector'' slide: the weights do not change, vectors replace numbers, and the covariance is $\tilde\beta_t I$.}
 
 Use $\mathbf{x}_0 = \begin{pmatrix}4\\-2\end{pmatrix}$ and $\mathbf{x}_2 = \begin{pmatrix}2\\-2/5\end{pmatrix}$.
 \begin{enumerate}[label=(\alph*)]
@@ -676,23 +791,32 @@ Use $\mathbf{x}_0 = \begin{pmatrix}4\\-2\end{pmatrix}$ and $\mathbf{x}_2 = \begi
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item $\tilde{\boldsymbol\mu}_2 = \tfrac{35}{64}\begin{pmatrix}4\\-2\end{pmatrix} + \tfrac{27}{64}\begin{pmatrix}2\\-2/5\end{pmatrix} = \begin{pmatrix}97/32\\-101/80\end{pmatrix} \approx \begin{pmatrix}3.031\\-1.263\end{pmatrix}$.
-\item $\tilde\beta_2 I = \tfrac{63}{256}\begin{pmatrix}1&0\\0&1\end{pmatrix}$.
+\item Formula: $\tilde{\boldsymbol\mu}_2 = A\,\mathbf{x}_0 + B\,\mathbf{x}_2$ with the same $A = \tfrac{35}{64}$, $B = \tfrac{27}{64}$.
+\[
+\tilde{\boldsymbol\mu}_2 = \tfrac{35}{64}\begin{pmatrix}4\\-2\end{pmatrix} + \tfrac{27}{64}\begin{pmatrix}2\\-2/5\end{pmatrix}
+= \begin{pmatrix}140/64 + 54/64\\ -70/64 - 54/320\end{pmatrix}
+= \begin{pmatrix}97/32\\-101/80\end{pmatrix} \approx \begin{pmatrix}3.031\\-1.263\end{pmatrix}.
+\]
+\item Formula: covariance $= \tilde\beta_2 I$.
+\[
+\tilde\beta_2 I = \tfrac{63}{256}\begin{pmatrix}1&0\\0&1\end{pmatrix}.
+\]
 \item Noisy $-0.4$, clean $-2$, posterior mean $-1.2625$. The step moves the pixel part of the way back from the noisy value toward the clean value.
-\item $\mathbf{x}_1 = \tilde{\boldsymbol\mu}_2 + \tfrac{3\sqrt7}{16}\,I\,\mathbf{z}$.
+\item Formula (Formula 8): $\mathbf{x}_1 = \tilde{\boldsymbol\mu}_2 + L\mathbf{z}$ with $L = \sqrt{\tilde\beta_2}\,I$.
+\[
+\mathbf{x}_1 = \tilde{\boldsymbol\mu}_2 + \tfrac{3\sqrt7}{16}\,I\,\mathbf{z}.
+\]
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
 
-Formula 11 works pixel by pixel because every covariance in the forward process is a number times $I$. In Question 11 the precision is a number $\lambda$; in $d$ dimensions it becomes $\lambda I$. Inverting $\lambda I$ gives $\tfrac{1}{\lambda}I$. The identity stays, so pixels never mix.
+Formula 11 works pixel by pixel because every covariance in the forward process is a number times $I$. In Question 11 the precision is a number $\lambda$; in $d$ dimensions it becomes $\lambda I$. Inverting $\lambda I$ gives $\tfrac{1}{\lambda}I$. The identity stays, so pixels never mix, and the same two weights apply to every pixel.
 
-Pixel 1 gives the scalar answer $\tfrac{97}{32}$ from Question 12. Pixel 2: $\tfrac{35}{64}(-2) + \tfrac{27}{64}\left(-\tfrac25\right) = -\tfrac{70}{64} - \tfrac{54}{320} = -\tfrac{350}{320} - \tfrac{54}{320} = -\tfrac{404}{320} = -\tfrac{101}{80}$.
+Pixel 1 gives the scalar answer $\tfrac{97}{32}$ from Question 12, as it should, since it has the same numbers. Pixel 2 shows what the reverse step is for: it takes a noisy value and moves it back toward a cleaner one. It does not jump all the way to the clean value, because one reverse step undoes only one forward step.
 
-For (d), use Formula 8 with $L = \sqrt{\tilde\beta_2}\,I = \tfrac{3\sqrt7}{16}I$.
+An \emph{affine map} just means ``multiply by something, then add something''. Every Gaussian draw is an affine map of standard noise (Formula 8).
 
 \subsection*{Question 14: The last reverse step}
-
-\textit{Tests the note in \S11 about $t = 1$ and the sampling rule ``at $t=1$, set $z = 0$''.}
 
 \begin{enumerate}[label=(\alph*)]
 \item Use $\bar\alpha_0 = 1$ to compute both weights of $\tilde\mu_1$ and $\tilde\beta_1$ for our schedule.
@@ -702,20 +826,28 @@ For (d), use Formula 8 with $L = \sqrt{\tilde\beta_2}\,I = \tfrac{3\sqrt7}{16}I$
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item Weight on $x_0$: $\dfrac{1\cdot\beta_1}{1-\bar\alpha_1} = \dfrac{9/25}{9/25} = 1$. Weight on $x_1$: $\dfrac{\sqrt{\alpha_1}\,(1-1)}{1-\bar\alpha_1} = 0$. $\tilde\beta_1 = \dfrac{0}{9/25}\cdot\beta_1 = 0$.
-\item It is a point mass at $x_0$. If you already know $x_0$, there is nothing left to guess.
+\item Formulas 11 and 10 at $t = 1$, with $\bar\alpha_0 = 1$, $\beta_1 = \tfrac{9}{25}$, $1 - \bar\alpha_1 = \tfrac{9}{25}$:
+\[
+A = \frac{\sqrt{\bar\alpha_0}\,\beta_1}{1-\bar\alpha_1} = \frac{1\cdot 9/25}{9/25} = 1, \qquad
+B = \frac{\sqrt{\alpha_1}\,(1-\bar\alpha_0)}{1-\bar\alpha_1} = \frac{(4/5)\cdot 0}{9/25} = 0,
+\]
+\[
+\tilde\beta_1 = \frac{1-\bar\alpha_0}{1-\bar\alpha_1}\,\beta_1 = \frac{0}{9/25}\cdot\frac{9}{25} = 0 .
+\]
+So $\tilde\mu_1 = 1\cdot x_0 + 0\cdot x_1 = x_0$.
+\item It is a point mass at $x_0$: all the probability sits on one value. If you already know $x_0$, there is nothing left to guess.
 \item The last step should output the clean reconstruction. Adding random noise there would just make the final image noisier for no reason.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
 
-Plug $\bar\alpha_0 = 1$ into Formulas 10 and 11. The factor $1 - \bar\alpha_0 = 0$ kills both the weight on $x_1$ and the variance. Note that $1-\bar\alpha_1 = \beta_1$ (one step only), so the weight on $x_0$ is exactly 1. The answer is ``$x_0$ with zero doubt''. That matches common sense: the question ``what is $x_0$, given $x_0$?'' answers itself. In sampling, the network does not know $x_0$, but the final step still adds no noise. Its job is to return its best clean guess.
+\textit{Ideas used.} A \emph{point mass} is a ``distribution'' with zero spread: a bell curve squeezed so thin that it is just one value. It is what you get when there is no doubt left.
+
+The factor $1 - \bar\alpha_0 = 0$ kills both the weight on $x_1$ and the variance. Note that $1-\bar\alpha_1 = \beta_1$ (only one step has happened), so the weight on $x_0$ is exactly 1. The question ``what is $x_0$, given $x_0$?'' answers itself. In sampling, the network does not know $x_0$, but the final step still adds no noise. Its job is to return its best clean guess, not a random variation of it.
 % ============================================================
 \section{Part E: Predicting noise, the loss, and the bound}
 
 \subsection*{Question 15: Undo the jump, then rebuild the mean}
-
-\textit{Tests the same skill as the ``Predict the noise, recover the same mean'' slide: a noise guess gives a clean guess, which gives the same reverse mean.}
 
 At $t=2$ the network sees $x_2 = 2$ and outputs $\varepsilon_\theta(x_2, 2) = -\tfrac12$ (a perfect guess).
 \begin{enumerate}[label=(\alph*)]
@@ -726,12 +858,20 @@ At $t=2$ the network sees $x_2 = 2$ and outputs $\varepsilon_\theta(x_2, 2) = -\
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item $\hat x_0 = \dfrac{2 - \tfrac45\cdot\left(-\tfrac12\right)}{3/5} = \dfrac{12/5}{3/5} = 4$.
-\item $\dfrac{1}{\sqrt{\alpha_2}} = \dfrac43$ and $\dfrac{\beta_2}{\sqrt{1-\bar\alpha_2}} = \dfrac{7/16}{4/5} = \dfrac{35}{64}$. So $\mu_\theta = \tfrac43\left(2 + \tfrac{35}{128}\right) = \tfrac43\cdot\tfrac{291}{128} = \tfrac{97}{32}$.
-\item Same value. A network that outputs the noise is a network that outputs the mean, after a fixed formula.
+\item Formula: $\hat x_0 = \dfrac{x_t - \sqrt{1-\bar\alpha_t}\,\varepsilon_\theta}{\sqrt{\bar\alpha_t}}$. Plug in:
+\[
+\hat x_0 = \frac{2 - \tfrac45\cdot\left(-\tfrac12\right)}{3/5} = \frac{2 + 2/5}{3/5} = \frac{12/5}{3/5} = 4 .
+\]
+\item Formula: $\mu_\theta(x_t, t) = \dfrac{1}{\sqrt{\alpha_t}}\left(x_t - \dfrac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\varepsilon_\theta\right)$. The two constants are $\dfrac{1}{\sqrt{\alpha_2}} = \dfrac43$ and $\dfrac{\beta_2}{\sqrt{1-\bar\alpha_2}} = \dfrac{7/16}{4/5} = \dfrac{35}{64}$. Plug in:
+\[
+\mu_\theta = \tfrac43\left(2 - \tfrac{35}{64}\cdot\left(-\tfrac12\right)\right) = \tfrac43\left(2 + \tfrac{35}{128}\right) = \tfrac43\cdot\tfrac{291}{128} = \tfrac{97}{32}.
+\]
+\item Same value as $\tilde\mu_2$. A network that outputs the noise is a network that outputs the mean, after a fixed formula.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
+
+\textit{The key idea.} At sampling time the network never sees the clean image. It only sees the noisy $x_t$ and the time $t$. So it cannot use Formula 11 directly, because that formula needs $x_0$. The trick is: if the network can name the noise inside $x_t$, then you can undo the jump and get $x_0$ back. So ``predict the noise'' carries the same information as ``know $x_0$''.
 
 \textbf{Formula 12: recover the clean pixel from the noise.}
 \[
@@ -771,17 +911,15 @@ $1/\sqrt{\alpha_t}$ & Undoes the shrink of one forward step. \\
 \bottomrule
 \end{tabular}
 
-\textit{What it says.} Take the noisy pixel, remove a small slice of the guessed noise, then scale up a little. It comes from putting Formula 12 into Formula 11.
+\textit{What it says.} Take the noisy pixel, remove a small slice of the guessed noise, then scale up a little. It comes from putting Formula 12 into Formula 11 (the full algebra is in Notes \S14).
 
 \textit{When it holds.} For the DDPM path. If $\varepsilon_\theta$ equals the true noise, it gives exactly $\tilde\mu_t$.
 
 \textit{Special values.} If $\varepsilon_\theta = 0$, the step just rescales $x_t$ by $1/\sqrt{\alpha_t}$. As $\beta_t \to 0$, the slice removed goes to 0 and the step changes almost nothing.
 
-\textit{Steps for (b).} $x_2 - \tfrac{35}{64}\left(-\tfrac12\right) = 2 + \tfrac{35}{128} = \tfrac{291}{128}$. Multiply by $\tfrac43$: $\tfrac{1164}{384} = \tfrac{97}{32}$. This matches Question 12, which used the true $x_0$. So the network never needs $x_0$: knowing the noise is just as good.
+\textit{Why only a slice of the noise is removed.} One reverse step should undo only one forward step, not all $t$ of them. So it removes only the part of the noise that step $t$ added, which is the small factor $\beta_t/\sqrt{1-\bar\alpha_t}$.
 
 \subsection*{Question 16: Two wrong guesses with the same loss}
-
-\textit{Tests the same skill as Notes Problem 6 and Slide Q3: one noise error gives one loss, one shift in the mean, and one KL, all linked.}
 
 True noise at $t=2$: $\varepsilon = -\tfrac12$, with $x_2 = 2$. Network A outputs $\varepsilon_\theta = +\tfrac12$. Network B outputs $\varepsilon_\theta = -\tfrac32$. Use posterior variance $\tilde\beta_2 = \tfrac{63}{256}$ for the reverse step.
 \begin{enumerate}[label=(\alph*)]
@@ -793,10 +931,22 @@ True noise at $t=2$: $\varepsilon = -\tfrac12$, with $x_2 = 2$. Network A output
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item Both losses are $1$.
-\item A: $\mu_\theta = \tfrac{221}{96} \approx 2.302$, off by $-\tfrac{35}{48}$. B: $\mu_\theta = \tfrac{361}{96} \approx 3.760$, off by $+\tfrac{35}{48}$.
-\item Both are $\dfrac{(35/48)^2}{2\cdot 63/256} = \dfrac{175}{162} \approx 1.080$.
-\item Mean error $= -\tfrac{35}{48}\times$(noise error). KL $= \tfrac{175}{162}\times$loss. All three measure the same miss, in different units. The direction of the miss changes the sign of the mean error but not the loss or the KL.
+\item Formula: loss $= (\varepsilon - \varepsilon_\theta)^2$.
+\[
+\text{A: } \left(-\tfrac12 - \tfrac12\right)^2 = (-1)^2 = 1, \qquad \text{B: } \left(-\tfrac12 + \tfrac32\right)^2 = 1^2 = 1 .
+\]
+\item Formula 13: $\mu_\theta = \tfrac43\left(x_2 - \tfrac{35}{64}\,\varepsilon_\theta\right)$.
+\[
+\text{A: } \mu_\theta = \tfrac43\left(2 - \tfrac{35}{64}\cdot\tfrac12\right) = \tfrac43\cdot\tfrac{221}{128} = \tfrac{221}{96} \approx 2.302, \qquad \mu_\theta - \tilde\mu_2 = \tfrac{221}{96} - \tfrac{291}{96} = -\tfrac{70}{96} = -\tfrac{35}{48}.
+\]
+\[
+\text{B: } \mu_\theta = \tfrac43\left(2 + \tfrac{35}{64}\cdot\tfrac32\right) = \tfrac43\cdot\tfrac{361}{128} = \tfrac{361}{96} \approx 3.760, \qquad \mu_\theta - \tilde\mu_2 = \tfrac{361}{96} - \tfrac{291}{96} = +\tfrac{35}{48}.
+\]
+\item Formula: $\mathrm{KL} = \dfrac{(\tilde\mu_2 - \mu_\theta)^2}{2\sigma^2}$ with $\sigma^2 = \tilde\beta_2 = \tfrac{63}{256}$. For both networks:
+\[
+\mathrm{KL} = \frac{(35/48)^2}{2\cdot 63/256} = \frac{1225}{2304}\cdot\frac{256}{126} = \frac{1225}{9\cdot 126} = \frac{175}{162} \approx 1.080 .
+\]
+\item Mean error $= -\tfrac{35}{48}\times(\varepsilon_\theta - \varepsilon)$, and KL $= \tfrac{175}{162}\times$loss. All three measure the same miss, in different units. The direction of the miss changes the sign of the mean error but not the loss or the KL.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
@@ -823,6 +973,8 @@ $\|\cdot\|^2$ & Squared length: add up the squared error of every pixel. \\
 
 \textit{Special values.} Loss 0 means a perfect noise guess, which means a perfect reverse mean. Guessing $\boldsymbol\varepsilon_\theta = \mathbf{0}$ always gives loss $\|\boldsymbol\varepsilon\|^2$, which averages to $d$.
 
+\textit{Ideas used: KL.} The KL divergence measures how different two distributions are. Zero means identical. It is always zero or positive. It is not symmetric in general, which is why we say ``from'' one ``to'' the other. In the bound (Question 18) it compares the true reverse step with the network's reverse step.
+
 \textbf{Formula 15: KL between two Gaussians with the same variance.}
 \[
 \mathrm{KL}\left(\mathcal{N}(\mu_1,\sigma^2)\,\|\,\mathcal{N}(\mu_2,\sigma^2)\right) = \frac{(\mu_1-\mu_2)^2}{2\sigma^2}.
@@ -835,59 +987,60 @@ Symbol & Meaning \\
 $\mu_1$ & Mean of the true reverse step, $\tilde\mu_t$. \\
 $\mu_2$ & Mean of the network's reverse step, $\mu_\theta$. \\
 $\sigma^2$ & The shared variance (here $\tilde\beta_t$). \\
-KL & A measure of how different two distributions are. Zero means identical. \\
 \bottomrule
 \end{tabular}
 
 \textit{What it says.} When two bell curves have the same width, their difference is just the squared gap between their centres, measured against the width.
 
-\textit{When it holds.} Only when both variances are equal. In basic DDPM the reverse variance is fixed, so this applies.
+\textit{When it holds.} Only when both variances are equal. In basic DDPM the reverse variance is fixed (not learned), and we use the same value as the true posterior, so this applies.
 
 \textit{Special values.} Equal means give KL $= 0$. A narrow width (small $\sigma^2$) makes even a small gap expensive.
 
-\textit{Steps.} From Formula 13, changing $\varepsilon_\theta$ by an amount $\Delta$ changes $\mu_\theta$ by $-\tfrac43\cdot\tfrac{35}{64}\Delta = -\tfrac{35}{48}\Delta$.
-\begin{itemize}[leftmargin=1.2em]
-\item A: $\Delta = +1$. $\mu_\theta = \tfrac{97}{32} - \tfrac{35}{48} = \tfrac{291 - 70}{96} = \tfrac{221}{96}$.
-\item B: $\Delta = -1$. $\mu_\theta = \tfrac{97}{32} + \tfrac{35}{48} = \tfrac{291 + 70}{96} = \tfrac{361}{96}$.
-\end{itemize}
-KL: $\left(\tfrac{35}{48}\right)^2 = \tfrac{1225}{2304}$. Divide by $2\cdot\tfrac{63}{256} = \tfrac{126}{256}$: $\tfrac{1225}{2304}\cdot\tfrac{256}{126} = \tfrac{1225}{9\cdot 126} = \tfrac{175}{162}$.
-
-The loss only sees the size of the mistake, not its sign. The KL also only sees the size. The mean moves the opposite way for A and B, but by the same distance.
+\textit{Why mean error is a fixed multiple of noise error.} In Formula 13, $\varepsilon_\theta$ is multiplied by the fixed number $-\tfrac43\cdot\tfrac{35}{64} = -\tfrac{35}{48}$. So changing the noise guess by some amount changes the mean by $-\tfrac{35}{48}$ times that amount. Squaring removes the sign. That is why A and B, which miss in opposite directions by the same amount, get the same loss and the same KL.
 
 \subsection*{Question 17: Why $L_{\text{simple}}$ is called a ``reweighted'' bound}
 
-\textit{Tests the ``object you will be asked to name'' box (slide 22) and Check 2 in the notes.}
-
 In Question 16, KL $= c\times$loss with $c = \tfrac{175}{162}$ at $t = 2$ of our schedule. In the lecture's schedule, the same calculation at $t=2$ gave KL $= \tfrac58$ for a loss of 1.
 \begin{enumerate}[label=(\alph*)]
-\item Write $c_t$ in general, in terms of $\beta_t$, $\alpha_t$, $\bar\alpha_t$, and the reverse variance $\sigma_t^2$.
+\item Derive $c_t$ in general, in terms of $\beta_t$, $\alpha_t$, $\bar\alpha_t$, and the reverse variance $\sigma_t^2$.
 \item What does $L_{\text{simple}}$ do with $c_t$?
 \item Name the object $L_{\text{simple}}$ is. Name two objects it is \emph{not}.
 \end{enumerate}
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item $c_t = \dfrac{\beta_t^2}{2\sigma_t^2\,\alpha_t\,(1-\bar\alpha_t)}$.
+\item Derivation. Write the true mean with the true noise $\varepsilon$ and the network mean with the guess $\varepsilon_\theta$ (both from Formula 13):
+\begin{align*}
+\tilde\mu_t - \mu_\theta
+&= \frac{1}{\sqrt{\alpha_t}}\left(x_t - \frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\varepsilon\right) - \frac{1}{\sqrt{\alpha_t}}\left(x_t - \frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\varepsilon_\theta\right) \\
+&= \frac{1}{\sqrt{\alpha_t}}\left(- \frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\varepsilon + \frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\varepsilon_\theta\right) && \text{(the } x_t \text{ terms cancel)}\\
+&= -\frac{\beta_t}{\sqrt{\alpha_t}\sqrt{1-\bar\alpha_t}}\,(\varepsilon - \varepsilon_\theta) .
+\end{align*}
+Put this into Formula 15:
+\begin{align*}
+\mathrm{KL} = \frac{(\tilde\mu_t - \mu_\theta)^2}{2\sigma_t^2}
+&= \frac{1}{2\sigma_t^2}\cdot\frac{\beta_t^2}{\alpha_t\,(1-\bar\alpha_t)}\,(\varepsilon - \varepsilon_\theta)^2 && \text{(square: the minus sign goes away)}\\
+&= \underbrace{\frac{\beta_t^2}{2\sigma_t^2\,\alpha_t\,(1-\bar\alpha_t)}}_{c_t}\,(\varepsilon - \varepsilon_\theta)^2 .
+\end{align*}
+Check with our numbers ($\sigma_2^2 = \tilde\beta_2$) and the lecture's ($\sigma_2^2 = \tfrac19$):
+\[
+\text{ours: } \frac{(7/16)^2}{2\cdot\tfrac{63}{256}\cdot\tfrac{9}{16}\cdot\tfrac{16}{25}} = \frac{49/256}{(126/256)(9/25)} = \frac{175}{162},
+\qquad
+\text{lecture: } \frac{(1/5)^2}{2\cdot\tfrac19\cdot\tfrac45\cdot\tfrac{9}{25}} = \frac{1/25}{8/125} = \frac58 .
+\]
 \item It drops it (sets every weight to 1), so every noise level counts on a similar scale.
 \item It is a reweighted variational bound (a reweighted ELBO), used as the training loss. It is not the exact $-\log p_\theta(\mathbf{x}_0)$. It is not a GAN loss.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
 
-The mean error is $\tfrac{\beta_t}{\sqrt{\alpha_t}\sqrt{1-\bar\alpha_t}}$ times the noise error (from Formula 13). Square it and divide by $2\sigma_t^2$ (Formula 15). That gives the KL term of the bound as $c_t$ times the noise loss.
+\textit{Ideas used: a bound.} The exact likelihood of a diffusion model is too hard to compute. A \emph{bound} is a number we can compute that is guaranteed to sit on one side of it. Here, the bound is always at least as big as $-\log p_\theta(\mathbf{x}_0)$. Pushing the bound down pushes the true value down too.
 
-Check with our numbers and with the lecture's numbers:
-\[
-\text{ours: } \frac{(7/16)^2}{2\cdot\tfrac{63}{256}\cdot\tfrac{9}{16}\cdot\tfrac{16}{25}} = \frac{49/256}{(126/256)(9/25)} = \frac{49\cdot 25}{126\cdot 9} = \frac{175}{162},
-\qquad
-\text{lecture: } \frac{(1/5)^2}{2\cdot\tfrac19\cdot\tfrac45\cdot\tfrac{9}{25}} = \frac{1/25}{8/125} = \frac58 .
-\]
+The derivation shows that each KL term in the bound is ``a weight $c_t$ times the noise loss''. The weight depends on the time step and on the schedule: $\tfrac{175}{162}$ in ours, $\tfrac58$ in the lecture's. So the true bound treats different noise levels differently.
 
-So the true bound gives each time step a different weight, and the weights depend on the schedule. Ho et al. found that throwing these weights away trains better. Because the weights are gone, the number you minimise is no longer the bound itself. That is what ``reweighted'' means. Putting the weights back gives a real bound that you can report. Neither version is the exact log-likelihood.
+Ho et al. found that throwing these weights away, and training on the plain noise loss, gives better samples. Once the weights are gone, the number you minimise is no longer the bound itself, but a reweighted version of it. That is what ``reweighted'' means. Putting the weights back gives a real bound that you can report. Neither version is the exact log-likelihood. And there is no discriminator anywhere, so it is not a GAN loss.
 
 \subsection*{Question 18: The three kinds of term in the bound}
-
-\textit{Tests the variational bound section (Notes \S16): name each term, say which ones have parameters, and connect $L_T$ to $\bar\alpha_T \approx 0$.}
 
 Take $T = 2$ and the clean pixel $x_0 = 4$.
 \begin{enumerate}[label=(\alph*)]
@@ -899,13 +1052,25 @@ Take $T = 2$ and the clean pixel $x_0 = 4$.
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item $L_2 = \mathrm{KL}\big(q(x_2 \mid x_0)\,\|\,p(x_2)\big)$; $L_1 = \mathrm{KL}\big(q(x_1 \mid x_2, x_0)\,\|\,p_\theta(x_1 \mid x_2)\big)$; $L_0 = -\log p_\theta(x_0 \mid x_1)$. $L_1$ and $L_0$ depend on the network. $L_2$ has no parameters.
-\item $q(x_2 \mid x_0) = \mathcal{N}\left(\tfrac{12}{5}, \tfrac{16}{25}\right)$. $L_2 = \tfrac12\left(\tfrac{16}{25} + \tfrac{144}{25} - 1 - \ln\tfrac{16}{25}\right) \approx \tfrac12(6.4 - 1 + 0.446) \approx 2.92$.
-\item $\mu = \sqrt{10^{-4}}\cdot 4 = 0.04$ and $\sigma^2 = 0.9999$. $L_T \approx \tfrac12(0.9999 + 0.0016 - 1 + 0.0001) = 0.0008$.
+\item With $T = 2$ the terms are
+\[
+L_2 = \mathrm{KL}\big(q(x_2 \mid x_0)\,\|\,p(x_2)\big),\qquad L_1 = \mathrm{KL}\big(q(x_1 \mid x_2, x_0)\,\|\,p_\theta(x_1 \mid x_2)\big),\qquad L_0 = -\log p_\theta(x_0 \mid x_1).
+\]
+$L_1$ and $L_0$ contain $p_\theta$, so they depend on the network. $L_2$ has no parameters.
+\item Formula: $\mathrm{KL}\left(\mathcal{N}(\mu,\sigma^2)\,\|\,\mathcal{N}(0,1)\right) = \tfrac12\left(\sigma^2 + \mu^2 - 1 - \ln\sigma^2\right)$, with $\mu = \sqrt{\bar\alpha_2}\,x_0 = \tfrac35\cdot 4 = \tfrac{12}{5}$ and $\sigma^2 = 1-\bar\alpha_2 = \tfrac{16}{25}$.
+\[
+L_2 = \tfrac12\left(\tfrac{16}{25} + \tfrac{144}{25} - 1 - \ln\tfrac{16}{25}\right) = \tfrac12\left(0.64 + 5.76 - 1 + 0.446\right) \approx 2.92 .
+\]
+\item Same formula with $\mu = \sqrt{10^{-4}}\cdot 4 = 0.01\cdot 4 = 0.04$ and $\sigma^2 = 1 - 10^{-4} = 0.9999$:
+\[
+L_T = \tfrac12\left(0.9999 + 0.0016 - 1 - \ln 0.9999\right) \approx \tfrac12\left(0.9999 + 0.0016 - 1 + 0.0001\right) = 0.0008 .
+\]
 \item $L_T$ is a gap the network can never close, because it has no parameters. Making $\bar\alpha_T$ tiny makes the last forward step match $\mathcal{N}(0,1)$, which is where sampling starts.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
+
+\textit{Ideas used.} Diffusion is a \emph{latent-variable model}: there are hidden quantities between the noise and the data. In a VAE the hidden quantity is one code. In diffusion it is the whole path of noisy versions $x_1, \dots, x_T$. The forward process plays the role of the VAE's encoder: it tells us what the hidden path looks like for a given image. The \emph{ELBO} (evidence lower bound) is the standard bound for such models (see Question 17 for what ``bound'' means). Writing the joint distributions step by step and grouping terms by time splits it into the pieces below.
 
 \textbf{Formula 16: the evidence lower bound, split up.}
 \[
@@ -930,7 +1095,7 @@ $p(x_T)$ & The starting distribution for sampling, $\mathcal{N}(0, I)$. \\
 
 \textit{What it says.} The negative log-likelihood is at most the sum of these terms. Make the sum small and you push the likelihood up.
 
-\textit{When it holds.} For any latent-variable model with the forward chain used as the ``encoder''. Here the latent is the whole path $x_{1:T}$.
+\textit{When it holds.} For any latent-variable model with the forward chain used as the ``encoder''.
 
 \textit{Special values.} A perfect noise predictor makes every $L_{t-1} = 0$ (Question 16). $\bar\alpha_T \to 0$ makes $L_T \to 0$.
 
@@ -954,13 +1119,9 @@ $\log$ & Natural log. \\
 
 \textit{Special values.} $\mu = 0$ and $\sigma^2 = 1$ give exactly 0. As $\sigma^2 \to 0$, $-\log\sigma^2$ blows up.
 
-\textit{Steps for (b).} $\mu^2 = \left(\tfrac{12}{5}\right)^2 = \tfrac{144}{25} = 5.76$. $\sigma^2 = 0.64$, $\ln 0.64 \approx -0.446$. Sum inside: $0.64 + 5.76 - 1 + 0.446 = 5.846$. Half: $\approx 2.92$. Two steps leave a big gap, because the mean $2.4$ is far from 0.
-
-\textit{Steps for (c).} $\mu^2 = 0.0016$. $\ln 0.9999 \approx -0.0001$. Sum inside: $0.9999 + 0.0016 - 1 + 0.0001 = 0.0016$. Half: $0.0008$. This is the number behind the rule ``choose the schedule so that $\bar\alpha_T \approx 0$''.
+\textit{Reading (b) and (c).} In (b), most of the gap comes from $\mu^2 = 5.76$: after two toy steps the pixel is still centred at $2.4$, far from 0. In (c), the centre is almost 0 and the width almost 1, so the gap nearly vanishes. This is the number behind the rule ``choose the schedule so that $\bar\alpha_T \approx 0$''.
 
 \subsection*{Question 19: Two networks on a two-pixel image}
-
-\textit{Tests the vector half of Notes Problem 6: the vector loss is the sum of per-pixel squared errors.}
 
 True noise $\boldsymbol\varepsilon = \begin{pmatrix}-1/2\\1\end{pmatrix}$. Network A says $\begin{pmatrix}-1/2\\0\end{pmatrix}$. Network B says $\begin{pmatrix}0\\1/2\end{pmatrix}$.
 \begin{enumerate}[label=(\alph*)]
@@ -971,20 +1132,26 @@ True noise $\boldsymbol\varepsilon = \begin{pmatrix}-1/2\\1\end{pmatrix}$. Netwo
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item A: $\mathbf{e} = \begin{pmatrix}0\\1\end{pmatrix}$, loss $1$. B: $\mathbf{e} = \begin{pmatrix}-1/2\\1/2\end{pmatrix}$, loss $\tfrac14 + \tfrac14 = \tfrac12$.
+\item Formulas: $\mathbf{e} = \boldsymbol\varepsilon - \boldsymbol\varepsilon_\theta$, loss $= \mathbf{e}^{\mathsf T}\mathbf{e} = e_1^2 + e_2^2$.
+\[
+\text{A: } \mathbf{e} = \begin{pmatrix}-1/2 + 1/2\\ 1 - 0\end{pmatrix} = \begin{pmatrix}0\\1\end{pmatrix},\ \ \text{loss} = 0^2 + 1^2 = 1 .
+\]
+\[
+\text{B: } \mathbf{e} = \begin{pmatrix}-1/2 - 0\\ 1 - 1/2\end{pmatrix} = \begin{pmatrix}-1/2\\1/2\end{pmatrix},\ \ \text{loss} = \tfrac14 + \tfrac14 = \tfrac12 .
+\]
 \item Squaring punishes big errors much more than small ones. A has one big error (1). B has two small ones ($\tfrac12$ each), and $\tfrac14 + \tfrac14 < 1$.
-\item No. Dividing every loss by the same number keeps the ranking.
+\item No. Here A gives $\tfrac12$ and B gives $\tfrac14$ per pixel. Dividing every loss by the same number keeps the order.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
 
-$\mathbf{e}^{\mathsf T}\mathbf{e}$ multiplies each entry by itself and adds: it is the sum of the one-pixel losses. So the vector loss is just ``Formula 14 on each pixel, then add''. Because errors are squared, spreading a mistake across pixels costs less than putting it all in one place. Through Formula 13, the per-pixel noise error turns into a per-pixel mean error, and through Formula 15 into the KL. So B also has the smaller KL.
+$\mathbf{e}^{\mathsf T}\mathbf{e}$ multiplies each entry by itself and adds. So the image loss is just ``the one-pixel loss of Formula 14 on each pixel, then add''. Because errors are squared, spreading a mistake across pixels costs less than putting it all in one place: an error of 1 costs 1, but two errors of $\tfrac12$ cost only $\tfrac12$ in total.
+
+The link from Question 16 also works pixel by pixel. Through Formula 13, each pixel's noise error becomes a mean error of the same size times a fixed number. Through Formula 15, the KL is the sum of the per-pixel KLs. So B also has the smaller KL, and is the better network by every measure here.
 % ============================================================
 \section{Part F: Sampling, one step at a time}
 
 \subsection*{Question 20: One reverse step, two choices of noise size}
-
-\textit{Tests the same skill as the ``One sampling step, in numbers'' slide: the step is mean plus scaled noise, and the two common variance choices change only the noise size.}
 
 At $t = 2$ the state is $x_2 = 2$, the network predicts the true noise $\varepsilon_\theta = -\tfrac12$, and the random draw is $z = \tfrac12$.
 \begin{enumerate}[label=(\alph*)]
@@ -994,13 +1161,23 @@ At $t = 2$ the state is $x_2 = 2$, the network predicts the true noise $\varepsi
 \end{enumerate}
 
 \textbf{Answer.}\par\nopagebreak
+
+Formula: $x_{t-1} = \mu_\theta(x_t, t) + \sigma_t\,z$. From Question 15, $\mu_\theta(x_2, 2) = \tfrac{97}{32}$.
 \begin{enumerate}[label=(\alph*)]
-\item $x_1 = \tfrac{97}{32} + \tfrac{3\sqrt7}{16}\cdot\tfrac12 = \tfrac{97}{32} + \tfrac{3\sqrt7}{32} \approx 3.031 + 0.248 = 3.279$.
-\item $x_1 = \tfrac{97}{32} + \tfrac{\sqrt7}{4}\cdot\tfrac12 = \tfrac{97}{32} + \tfrac{\sqrt7}{8} \approx 3.031 + 0.331 = 3.362$.
+\item $\sigma_2 = \sqrt{\tilde\beta_2} = \tfrac{3\sqrt7}{16}$:
+\[
+x_1 = \tfrac{97}{32} + \tfrac{3\sqrt7}{16}\cdot\tfrac12 = \tfrac{97}{32} + \tfrac{3\sqrt7}{32} \approx 3.031 + 0.248 = 3.279 .
+\]
+\item $\sigma_2 = \sqrt{\beta_2} = \tfrac{\sqrt7}{4}$:
+\[
+x_1 = \tfrac{97}{32} + \tfrac{\sqrt7}{4}\cdot\tfrac12 = \tfrac{97}{32} + \tfrac{\sqrt7}{8} \approx 3.031 + 0.331 = 3.362 .
+\]
 \item The mean $\tfrac{97}{32}$ is the same. Only the noise width differs: $0.496$ versus $0.661$.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
+
+\textit{Why a reverse step adds noise at all.} The true reverse step (Part D) is not one value, it is a bell curve: many $x_1$ values are possible. Sampling from that curve, rather than always picking its centre, keeps the variety that the real data has. If every step returned only the mean, every sample started from the same $x_T$ would come out the same. The only randomness left would be the starting noise.
 
 \textbf{Formula 18: one reverse (sampling) step.}
 \[
@@ -1022,13 +1199,11 @@ $x_{t-1}$ & The slightly cleaner pixel. \\
 
 \textit{When it holds.} At every reverse step of ancestral sampling, except the last, where $z = 0$.
 
-\textit{Special values.} $z = 0$ gives exactly the mean. $\sigma_t = 0$ at every step would make sampling deterministic, which kills the variety of the outputs in this sampler. Bigger $\sigma_t$ adds more randomness per step.
+\textit{Special values.} $z = 0$ gives exactly the mean. $\sigma_t = 0$ at every step would make this sampler deterministic and remove the variety of its outputs. Bigger $\sigma_t$ adds more randomness per step.
 
-\textit{Steps.} The mean comes from Question 15. Then $\sqrt{\tilde\beta_2} = \tfrac{3\sqrt7}{16}$ and $\sqrt{\beta_2} = \tfrac{\sqrt7}{4}$. Multiply each by $z = \tfrac12$ and add. Ho et al. used both choices. The mean formula is the same either way. Note $\tilde\beta_2 < \beta_2$ always, by Question 11.
+\textit{Why two choices of $\sigma_t$ are both used.} $\tilde\beta_t$ is the exact spread of the true reverse step when $x_0$ is known. $\beta_t$ is the spread of the forward step. Ho et al. tried both and found similar sample quality. The mean formula is the same either way, and $\tilde\beta_t < \beta_t$ always (Question 11), so the first choice adds a little less noise.
 
 \subsection*{Question 21: A full two-step sample}
-
-\textit{Tests the sampling algorithm end to end: draw the start, loop $t = T, \dots, 1$, use $z = 0$ at the end, and count network calls.}
 
 Run ancestral sampling with $T = 2$ and $\sigma_t^2 = \tilde\beta_t$. The network's outputs are given to you.
 \begin{itemize}[leftmargin=1.5em]
@@ -1044,34 +1219,39 @@ Run ancestral sampling with $T = 2$ and $\sigma_t^2 = \tilde\beta_t$. The networ
 \end{enumerate}
 
 \textbf{Answer.}\par\nopagebreak
+
+Formulas: Formula 13 for the mean, $\mu_\theta = \dfrac{1}{\sqrt{\alpha_t}}\left(x_t - \dfrac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\varepsilon_\theta\right)$, then Formula 18, $x_{t-1} = \mu_\theta + \sigma_t z$.
 \begin{enumerate}[label=(\alph*)]
-\item $\mu_\theta = \tfrac43\left(1 - \tfrac{35}{64}\cdot\tfrac{16}{35}\right) = \tfrac43\cdot\tfrac34 = 1$. Then $x_1 = 1 + \tfrac{3\sqrt7}{16}\cdot\tfrac12 = 1 + \tfrac{3\sqrt7}{32} \approx 1.248$.
-\item At $t=1$: $\tfrac{1}{\sqrt{\alpha_1}} = \tfrac54$ and $\tfrac{\beta_1}{\sqrt{1-\bar\alpha_1}} = \tfrac{9/25}{3/5} = \tfrac35$. So $x_0 = \tfrac54\left(x_1 - \tfrac35\cdot\tfrac12\right) = \tfrac78 + \tfrac{15\sqrt7}{128} \approx 1.185$. No noise is added.
+\item At $t = 2$: $\tfrac{1}{\sqrt{\alpha_2}} = \tfrac43$, $\tfrac{\beta_2}{\sqrt{1-\bar\alpha_2}} = \tfrac{35}{64}$, $\sigma_2 = \tfrac{3\sqrt7}{16}$.
+\[
+\mu_\theta = \tfrac43\left(1 - \tfrac{35}{64}\cdot\tfrac{16}{35}\right) = \tfrac43\left(1 - \tfrac14\right) = 1, \qquad
+x_1 = 1 + \tfrac{3\sqrt7}{16}\cdot\tfrac12 = 1 + \tfrac{3\sqrt7}{32} \approx 1.248 .
+\]
+\item At $t = 1$: $\tfrac{1}{\sqrt{\alpha_1}} = \tfrac54$, $\tfrac{\beta_1}{\sqrt{1-\bar\alpha_1}} = \tfrac{9/25}{3/5} = \tfrac35$, and $z = 0$.
+\[
+x_0 = \tfrac54\left(x_1 - \tfrac35\cdot\tfrac12\right) = \tfrac54\left(1 + \tfrac{3\sqrt7}{32} - \tfrac{3}{10}\right) = \tfrac54\left(\tfrac{7}{10} + \tfrac{3\sqrt7}{32}\right) = \tfrac78 + \tfrac{15\sqrt7}{128} \approx 1.185 .
+\]
 \item 2 evaluations, one per step. A $T = 1000$ model needs 1000.
-\item The real $x_2$ values have mean $\tfrac35 x_0$ and variance $\tfrac{16}{25}$, not mean 0 and variance 1. The start does not match what the network was trained on. This is the $L_T$ gap from Question 18.
+\item In training, the network saw $x_2$ values from $\mathcal{N}\!\left(\tfrac35 x_0, \tfrac{16}{25}\right)$, not from $\mathcal{N}(0,1)$. The start does not match what the network was trained on. This is the $L_T$ gap from Question 18.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
 
-The recipe is Formula 13 then Formula 18, repeated from $t = T$ down to $t = 1$.
+\textit{Ideas used.} \emph{Ancestral sampling} means generating in order, from the ``ancestor'' to the ``descendant''. Start with pure noise, then make each value from the one before it, one step at a time, until you reach the data end of the chain. Each step needs one call to the network to get the noise guess.
 
-\textit{Step $t = 2$.} $\tfrac{35}{64}\cdot\tfrac{16}{35} = \tfrac{16}{64} = \tfrac14$. So $1 - \tfrac14 = \tfrac34$, and $\tfrac43\cdot\tfrac34 = 1$. Add $\sigma_2 z = \tfrac{3\sqrt7}{16}\cdot\tfrac12$.
-
-\textit{Step $t = 1$.} At $t=1$, $1 - \bar\alpha_1 = \beta_1$, so $\tfrac{\beta_1}{\sqrt{1-\bar\alpha_1}} = \sqrt{\beta_1} = \tfrac35$. Then $x_1 - \tfrac{3}{10} = \tfrac{7}{10} + \tfrac{3\sqrt7}{32}$, and multiplying by $\tfrac54$ gives $\tfrac78 + \tfrac{15\sqrt7}{128}$. The last step uses $z = 0$ (Question 14).
+\textit{Step by step.} The recipe is Formula 13 then Formula 18, repeated from $t = T$ down to $t = 1$. At $t = 1$ there are two simplifications: $1 - \bar\alpha_1 = \beta_1$, so the noise factor $\beta_1/\sqrt{1-\bar\alpha_1}$ becomes $\sqrt{\beta_1}$; and no noise is added, because the last step returns the clean guess (Question 14).
 
 \textit{Cost.} Every reverse step calls the network once, on the full image. That is why one DDPM sample is slow, and why Week 6 moves to a smaller latent space (Question 27) and to faster samplers (Questions 31--32).
 
-\textit{Part (d).} Real schedules make $\bar\alpha_T$ tiny so that $\mathcal{N}(0, I)$ is the right place to start. With only two big steps, it is not.
+\textit{Part (d).} The network only learned to denoise inputs that look like real $x_2$ values. Real schedules make $\bar\alpha_T$ tiny so that $x_T$ really looks like $\mathcal{N}(0, I)$, and then the start of sampling matches training. With only two big steps, it does not.
 % ============================================================
 \section{Part G: The score, Langevin, and the continuous view}
 
 \subsection*{Question 22: The score of one pixel, two ways, and its sign}
 
-\textit{Tests the same skill as Notes Problem 7 and Slide Q4: compute the score as $-(x-\mu)/\sigma^2$ and as $-\varepsilon/\sqrt{1-\bar\alpha_t}$, and read its sign.}
-
 Take $x_0 = 4$ and $x_2 = 2$ at $t = 2$.
 \begin{enumerate}[label=(\alph*)]
-\item Compute $\dfrac{d}{dx}\log q(x \mid x_0)$ at $x = x_2$ using $\mu$ and $\sigma^2$.
+\item Derive $\dfrac{d}{dx}\log q(x \mid x_0)$ for a Gaussian, then evaluate it at $x = x_2$ using $\mu$ and $\sigma^2$.
 \item Compute it again using the noise $\varepsilon = -\tfrac12$.
 \item In the lecture, the score was $-\tfrac53$ (negative). Here it is positive. Explain why, in terms of where $x_2$ sits.
 \item A network outputs a noise guess $\varepsilon_\theta = 0.3$ at a time with $1 - \bar\alpha_t = 0.64$. What score does this imply?
@@ -1079,13 +1259,32 @@ Take $x_0 = 4$ and $x_2 = 2$ at $t = 2$.
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item $\mu = \tfrac{12}{5}$, $\sigma^2 = \tfrac{16}{25}$. Score $= -\dfrac{2 - 12/5}{16/25} = \dfrac{2/5}{16/25} = \dfrac58$.
-\item $-\dfrac{-1/2}{4/5} = \dfrac58$.
-\item Here $x_2 = 2$ is below the mean $2.4$, so moving up increases probability. In the lecture, the point was above its mean, so the score pointed down.
-\item Score $= -\dfrac{0.3}{0.8} = -0.375$.
+\item Derivation. Start from the scalar density $q(x \mid x_0) = \dfrac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\dfrac{(x-\mu)^2}{2\sigma^2}\right)$.
+\begin{align*}
+\log q(x \mid x_0) &= \log\frac{1}{\sqrt{2\pi\sigma^2}} + \log\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right) && \text{(log of a product is a sum)}\\
+&= -\tfrac12\log(2\pi\sigma^2) - \frac{(x-\mu)^2}{2\sigma^2} && \text{(log undoes exp)}\\
+\frac{d}{dx}\log q(x \mid x_0) &= 0 - \frac{2(x-\mu)}{2\sigma^2} && \text{(chain rule; first term has no } x\text{)}\\
+&= -\frac{x-\mu}{\sigma^2} .
+\end{align*}
+Plug in $\mu = \sqrt{\bar\alpha_2}\,x_0 = \tfrac{12}{5}$, $\sigma^2 = 1-\bar\alpha_2 = \tfrac{16}{25}$, $x = 2$:
+\[
+\text{score} = -\frac{2 - 12/5}{16/25} = -\frac{-2/5}{16/25} = \frac25\cdot\frac{25}{16} = \frac58 .
+\]
+\item Derivation. Formula 4 gives $x - \mu = \sqrt{1-\bar\alpha_t}\,\varepsilon$. Put it into (a):
+\[
+-\frac{x-\mu}{\sigma^2} = -\frac{\sqrt{1-\bar\alpha_t}\,\varepsilon}{1-\bar\alpha_t} = -\frac{\varepsilon}{\sqrt{1-\bar\alpha_t}} .
+\]
+Plug in: $-\dfrac{-1/2}{4/5} = \dfrac12\cdot\dfrac54 = \dfrac58$. Same.
+\item Here $x_2 = 2$ is below the mean $2.4$, so moving up increases probability, and the score is positive. In the lecture, the point was above its mean, so the score pointed down.
+\item Formula: score $= -\dfrac{\varepsilon_\theta}{\sqrt{1-\bar\alpha_t}}$, with $\sqrt{0.64} = 0.8$:
+\[
+\text{score} = -\frac{0.3}{0.8} = -0.375 .
+\]
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
+
+\textit{Ideas used.} The \emph{score} answers: ``if I nudge this pixel value a little, which way makes it more likely, and how strongly?'' It is the slope of $\log p$. We use the log because it turns products into sums and removes the exponential, so the slope becomes simple. The log also never changes where the high points are, because a bigger density always has a bigger log.
 
 \textbf{Formula 19: the score of a Gaussian.}
 \[
@@ -1123,17 +1322,15 @@ $\sqrt{1-\bar\alpha_t}$ & The width of the noise at time $t$. \\
 \bottomrule
 \end{tabular}
 
-\textit{What it says.} Put $x_t - \mu = \sqrt{1-\bar\alpha_t}\,\varepsilon$ into Formula 19. One $\sqrt{1-\bar\alpha_t}$ cancels. The score is ``minus the noise, divided by the noise width''.
+\textit{What it says.} The score is ``minus the noise, divided by the noise width''. So a network that predicts noise is also a network that predicts the score (part (d)). That is why denoising score matching and $L_{\text{simple}}$ are one regression in two units.
 
-\textit{When it holds.} For the DDPM path, conditioned on $x_0$. This is why denoising score matching and $L_{\text{simple}}$ are one regression in two units.
+\textit{When it holds.} For the DDPM path, conditioned on $x_0$.
 
 \textit{Special values.} Zero noise gives zero score. At small $t$, $\sqrt{1-\bar\alpha_t}$ is small, so a small noise means a large score.
 
-\textit{Why the sign flips.} The score points from the point toward the centre. In the lecture the draw had $\varepsilon = +1$ (above the centre), so the arrow pointed down. Here $\varepsilon = -\tfrac12$ (below the centre), so it points up. Formula 20 makes this obvious: the score has the opposite sign of the noise.
+\textit{Why the sign flips.} The noise pushed the pixel away from the centre. The score points back toward the centre. So the score always has the opposite sign of the noise. In the lecture $\varepsilon = +1$ (pushed up), so the score pointed down. Here $\varepsilon = -\tfrac12$ (pushed down), so it points up.
 
 \subsection*{Question 23: The score of two pixels}
-
-\textit{Tests the ``score as a matrix--vector product'' slide.}
 
 Use $\mathbf{x}_0 = \begin{pmatrix}4\\-2\end{pmatrix}$, $\mathbf{x}_2 = \begin{pmatrix}2\\-2/5\end{pmatrix}$, and $\boldsymbol\varepsilon = \begin{pmatrix}-1/2\\1\end{pmatrix}$.
 \begin{enumerate}[label=(\alph*)]
@@ -1144,18 +1341,22 @@ Use $\mathbf{x}_0 = \begin{pmatrix}4\\-2\end{pmatrix}$, $\mathbf{x}_2 = \begin{p
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item $-\tfrac{25}{16}\begin{pmatrix}-2/5\\4/5\end{pmatrix} = \begin{pmatrix}5/8\\-5/4\end{pmatrix}$.
-\item $-\tfrac54\begin{pmatrix}-1/2\\1\end{pmatrix} = \begin{pmatrix}5/8\\-5/4\end{pmatrix}$. Same.
-\item Pixel 1 is below its centre ($2 < 2.4$), so it is pushed up. Pixel 2 is above its centre ($-0.4 > -1.2$), so it is pushed down. Pixel 2 is pushed harder because it is further away.
+\item Formula: score $= -\Sigma^{-1}(\mathbf{x}_2 - \boldsymbol\mu)$ with $\Sigma^{-1} = \tfrac{25}{16}I$ and the residual $\begin{pmatrix}-2/5\\4/5\end{pmatrix}$ from Question 9:
+\[
+-\tfrac{25}{16}\begin{pmatrix}-2/5\\4/5\end{pmatrix} = \begin{pmatrix}5/8\\-5/4\end{pmatrix}.
+\]
+\item Formula: score $= -\boldsymbol\varepsilon/\sqrt{1-\bar\alpha_2}$, with $\sqrt{1-\bar\alpha_2} = \tfrac45$:
+\[
+-\tfrac54\begin{pmatrix}-1/2\\1\end{pmatrix} = \begin{pmatrix}5/8\\-5/4\end{pmatrix}. \quad \text{Same.}
+\]
+\item Pixel 1 is below its centre ($2 < 2.4$), so it is pushed up. Pixel 2 is above its centre ($-0.4 > -1.2$), so it is pushed down. Pixel 2 is pushed harder because it is twice as far away.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
 
-Use the image form of Formula 19 with $\Sigma^{-1} = \tfrac{25}{16}I$ and the residual from Question 9. Because $\Sigma^{-1}$ is a number times $I$, each pixel's score uses only its own residual. Pixel 1 matches the one-pixel answer $\tfrac58$ from Question 22. Pixel 2's residual is twice as big as pixel 1's (in size), so its score is twice as big.
+For an image, the score is a list of arrows, one per pixel. Each arrow says which way that pixel should move to make the whole image more likely. Because $\Sigma^{-1}$ is a number times $I$, each pixel's arrow uses only its own residual. Pixel 1 matches the one-pixel answer $\tfrac58$ from Question 22. Pixel 2's residual ($0.8$) is twice as big as pixel 1's ($0.4$), so its arrow is twice as long.
 
 \subsection*{Question 24: No normalising constant, and the wrong derivative}
-
-\textit{Tests the ``partition function never appears'' remark and Check 3: the score is a derivative in $x$, not in $\theta$.}
 
 An audio model gives the unnormalised density $\tilde p(x) = \exp\!\left(-2(x-1)^2\right)$ for one sample value $x$. The true density is $p(x) = \tilde p(x)/Z$, but $Z$ is unknown.
 \begin{enumerate}[label=(\alph*)]
@@ -1166,20 +1367,30 @@ An audio model gives the unnormalised density $\tilde p(x) = \exp\!\left(-2(x-1)
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item $\log p = -2(x-1)^2 - \log Z$, so the score is $-4(x-1) = -4(0.5) = -2$.
-\item Also $-2$. The 7 only changes $Z$, and $Z$ disappears from the score.
-\item The variance is $\tfrac14$ (from $-2(x-1)^2 = -\tfrac{(x-1)^2}{2\cdot(1/4)}$). $\tfrac{d}{d\mu}\log p = \tfrac{x-\mu}{\sigma^2} = 4(0.5) = +2$. Same size, opposite sign. It is a different object.
+\item Derivation:
+\begin{align*}
+\log p(x) &= \log\tilde p(x) - \log Z = -2(x-1)^2 - \log Z, \\
+\frac{d}{dx}\log p(x) &= -2\cdot 2(x-1) - 0 = -4(x-1) && (Z \text{ does not depend on } x).
+\end{align*}
+At $x = 1.5$: score $= -4(0.5) = -2$.
+\item $\log\left(7\tilde p(x)/Z'\right) = \log 7 + \log\tilde p(x) - \log Z'$. The slope of $\log 7 - \log Z'$ in $x$ is 0, so the score is again $-4(x-1) = -2$.
+\item First find $\sigma^2$ by matching $-2(x-1)^2 = -\dfrac{(x-\mu)^2}{2\sigma^2}$, which gives $\dfrac{1}{2\sigma^2} = 2$, so $\sigma^2 = \tfrac14$. Derivation in $\mu$:
+\[
+\log p = -\tfrac12\log(2\pi\sigma^2) - \frac{(x-\mu)^2}{2\sigma^2}, \qquad
+\frac{d}{d\mu}\log p = 0 - \frac{2(x-\mu)\cdot(-1)}{2\sigma^2} = +\frac{x-\mu}{\sigma^2} .
+\]
+At $x = 1.5$: $\dfrac{0.5}{1/4} = +2$. Same size as (a), opposite sign. It is a different object.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
 
-Taking the log turns ``divide by $Z$'' into ``subtract $\log Z$''. $Z$ is the same number for every $x$, so its slope in $x$ is 0. That is why score models never need to compute $Z$, which for images would be impossible (recall the $e^{-714}$ in Question 9).
+\textit{Ideas used.} Any density must have total probability 1. A model often gives a shape $\tilde p(x)$ that is the right shape but the wrong total. Dividing by $Z$ (the \emph{normalising constant}, also called the partition function) fixes the total. For images, $Z$ would be a sum over every possible image, which is impossible to compute.
 
-Part (c) shows why Check 3 exists. A slope with respect to a parameter tells you how to change the model. A slope with respect to $x$ tells you how to move the data point. Here they even have opposite signs. The score in diffusion is always the slope in $x$.
+Taking the log turns ``divide by $Z$'' into ``subtract $\log Z$''. $Z$ is the same number for every $x$, so its slope in $x$ is 0. That is why score models never need to compute $Z$. Any model that differs only by a constant factor, like $7\tilde p$, has exactly the same score.
+
+Part (c) shows why Check 3 exists. A slope with respect to a parameter ($\mu$, or the network weights $\theta$) tells you how to change the model. A slope with respect to $x$ tells you how to move the data point. Here they even have opposite signs. The score in diffusion is always the slope in $x$. The slope in $\theta$ is what training uses to update the weights.
 
 \subsection*{Question 25: One Langevin step, with and without noise}
-
-\textit{Tests the same skill as Notes Problem 8: the drift follows the score, and the noise stops the chain from collapsing.}
 
 Take $x = 2$, which has score $\tfrac58$ under $q(x_2 \mid x_0) = \mathcal{N}\!\left(\tfrac{12}{5}, \tfrac{16}{25}\right)$. Use step size $\eta = \tfrac{16}{25}$.
 \begin{enumerate}[label=(\alph*)]
@@ -1190,14 +1401,27 @@ Take $x = 2$, which has score $\tfrac58$ under $q(x_2 \mid x_0) = \mathcal{N}\!\
 \end{enumerate}
 
 \textbf{Answer.}\par\nopagebreak
+
+Formula: $x \leftarrow x + \dfrac{\eta}{2}\nabla_x\log p(x) + \sqrt{\eta}\,z$.
 \begin{enumerate}[label=(\alph*)]
-\item $\tfrac{8}{25}\cdot\tfrac58 = \tfrac15$.
-\item $z = 0$: $x = 2.2$, closer to the mean $2.4$. $z = -\tfrac12$: $x = 2.2 + \tfrac45\cdot\left(-\tfrac12\right) = 1.8$, further from the mean.
-\item $2 \to 2.2 \to 2.3 \to 2.35 \to 2.375$. The distance to $2.4$ goes $0.4, 0.2, 0.1, 0.05, 0.025$. The chain heads to the single point $2.4$.
+\item $\dfrac{\eta}{2}\times\text{score} = \dfrac{16/25}{2}\cdot\dfrac58 = \dfrac{8}{25}\cdot\dfrac58 = \dfrac15$.
+\item With $\sqrt{\eta} = \tfrac45$:
+\[
+z = 0:\ x = 2 + \tfrac15 + 0 = 2.2, \qquad z = -\tfrac12:\ x = 2 + \tfrac15 + \tfrac45\cdot\left(-\tfrac12\right) = 2.2 - 0.4 = 1.8 .
+\]
+The first moves closer to the mean $2.4$. The second ends further away, because the random kick was larger than the drift.
+\item Derivation. With $z = 0$ and the Gaussian score $-\tfrac{x - 2.4}{16/25}$:
+\begin{align*}
+x_{\text{new}} &= x + \frac{8}{25}\cdot\left(-\frac{x - 2.4}{16/25}\right) = x - \frac{8/25}{16/25}(x - 2.4) = x - \tfrac12(x - 2.4), \\
+x_{\text{new}} - 2.4 &= (x - 2.4) - \tfrac12(x - 2.4) = \tfrac12(x - 2.4) .
+\end{align*}
+So the distance to $2.4$ halves each step: $0.4 \to 0.2 \to 0.1 \to 0.05 \to 0.025$, which gives $2 \to 2.2 \to 2.3 \to 2.35 \to 2.375$. The chain heads to the single point $2.4$.
 \item Every run ends at the same point. You would get one output, with no variety. The noise term keeps the samples spread out like the real distribution.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
+
+\textit{Ideas used.} The \emph{mode} of a distribution is its highest point, the single most likely value. Following the score with no noise is hill-climbing: it always ends at a mode. But a generative model should not output only the most likely image. It should output images in the right proportions: likely ones often, less likely ones sometimes. The noise term makes this happen.
 
 \textbf{Formula 21: one Langevin step.}
 \[
@@ -1215,17 +1439,15 @@ $\sqrt{\eta}\,z$ & A random kick. \\
 \bottomrule
 \end{tabular}
 
-\textit{What it says.} Walk a bit uphill on the probability landscape, then take a random jiggle. Over many steps, the points spread out the way $p$ is spread out.
+\textit{What it says.} Walk a bit uphill on the probability landscape, then take a random jiggle. Over many steps, the uphill push and the random jiggle balance out, and the points spread out the way $p$ is spread out.
 
-\textit{When it holds.} Only the score is needed, not $p$ itself. The match to $p$ becomes exact as $\eta \to 0$ and the number of steps grows.
+\textit{When it holds.} Only the score is needed, not $p$ itself (so $Z$ is not needed, Question 24). The match to $p$ becomes exact as $\eta \to 0$ and the number of steps grows.
 
 \textit{Special values.} $z = 0$ every step: pure hill-climbing, which collapses to the peak. $\eta$ too big: the jumps overshoot. $\eta \to 0$: tiny moves, exact but very slow.
 
-\textit{Steps for (c).} The drift is $\tfrac{\eta}{2}\cdot\left(-\tfrac{x - 2.4}{16/25}\right) = -\tfrac{8/25}{16/25}(x - 2.4) = -\tfrac12(x-2.4)$. So each step removes half of the distance to $2.4$. That is a halving, every time, forever.
+\textit{Why $\sqrt{\eta}$ and not $\eta$ for the noise.} The drift moves by an amount proportional to $\eta$, and the noise adds variance $\eta$. These two sizes are the ones that balance so that the chain settles on $p$ itself, not on a squeezed or stretched version of it.
 
 \subsection*{Question 26: Variance preserving or variance exploding?}
-
-\textit{Tests the ``continuous version, by name'' slide: match each discrete process to its SDE family, and see why the names fit.}
 
 Assume the data has variance 1 (each pixel is scaled that way). Two forward processes:
 \[
@@ -1240,22 +1462,26 @@ Assume the data has variance 1 (each pixel is scaled that way). Two forward proc
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item P: $\mathrm{Var}(x_1) = (1-\beta_1)\cdot 1 + \beta_1 = 1$, and the same again at step 2, so $\mathrm{Var}(x_2) = 1$. Q: $1 + 1 + 4 = 6$.
-\item P is variance-preserving: DDPM. Q is variance-exploding: annealed Langevin (noise scale grows, signal is not shrunk).
+\item Formula: for independent $X$ and $\varepsilon$, $\mathrm{Var}(aX + b\varepsilon) = a^2\,\mathrm{Var}(X) + b^2\,\mathrm{Var}(\varepsilon)$, with $\mathrm{Var}(\varepsilon) = 1$.
+
+P: $\mathrm{Var}(x_1) = (1-\beta_1)\cdot 1 + \beta_1\cdot 1 = 1$. Then $\mathrm{Var}(x_2) = (1-\beta_2)\cdot 1 + \beta_2 = 1$.
+
+Q: $\mathrm{Var}(x_1) = 1 + \sigma_1^2 = 1 + 1 = 2$. Then $\mathrm{Var}(x_2) = 2 + \sigma_2^2 = 2 + 4 = 6$.
+\item P is variance-preserving: DDPM. Q is variance-exploding: annealed Langevin (the noise scale grows and the signal is not shrunk).
 \item The score $\nabla_x \log p_t(x)$.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
 
-For P, each step multiplies the old variance by $1-\beta_t$ and adds $\beta_t$. If the old variance is 1, the new one is $1 - \beta_t + \beta_t = 1$. The shrink exactly makes room for the new noise. That is the reason DDPM shrinks by $\sqrt{\alpha_t}$ and not by 1 (compare the classmate's mistake in Question 5).
+\textit{Ideas used.} An \emph{SDE} (stochastic differential equation) is the ``infinitely many tiny steps'' version of a noisy update rule like P or Q. Instead of jumping from $t$ to $t+1$, the value changes a tiny bit in every tiny slice of time: a small push (the \emph{drift}) plus a small random kick. Song et al. showed that DDPM and annealed Langevin are both step-by-step versions of such equations. The \emph{reverse-time SDE} runs the same kind of equation backwards, from noise to data.
 
-For Q, nothing is shrunk, so each step's noise just piles on and the variance keeps growing. The two families are the continuous versions of these two discrete chains. The calculus behind the reverse SDE is optional in this course. What is required: the reverse SDE is ``forward drift run backward, plus a score correction'', and the score is the part the network learns.
+For P, each step multiplies the old variance by $1-\beta_t$ and adds $\beta_t$. If the old variance is 1, the new one is $1 - \beta_t + \beta_t = 1$. The shrink exactly makes room for the new noise. That is the reason DDPM shrinks by $\sqrt{\alpha_t}$ (compare the classmate's mistake in Question 5).
+
+For Q, nothing is shrunk, so each step's noise just piles on and the variance keeps growing. The calculus behind the reverse SDE is optional in this course. What is required: the reverse SDE is ``forward drift run backward, plus a score correction'', and the score is the part the network learns. Everything else in the reverse equation is known from the chosen forward process.
 % ============================================================
 \section{Part H: Latent diffusion and classifier-free guidance}
 
 \subsection*{Question 27: Where the chain runs, and what it costs}
-
-\textit{Tests the same skill as Slide Q6 and Check 6: in latent diffusion, $L_{\text{simple}}$ runs on the autoencoder's latent, and the decoder runs once.}
 
 A text-to-image model makes $256\times 256$ colour images. Its autoencoder turns each image into a $32\times 32\times 4$ latent. The diffusion model uses $T = 1000$.
 \begin{enumerate}[label=(\alph*)]
@@ -1267,23 +1493,31 @@ A text-to-image model makes $256\times 256$ colour images. Its autoencoder turns
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item Image: $256\cdot 256\cdot 3 = 196{,}608$. Latent: $32\cdot 32\cdot 4 = 4{,}096$. The latent is 48 times smaller.
+\item Formula: size $=$ height $\times$ width $\times$ channels.
+\[
+\text{image: } 256\cdot 256\cdot 3 = 196{,}608, \qquad \text{latent: } 32\cdot 32\cdot 4 = 4{,}096, \qquad \frac{196{,}608}{4{,}096} = 48 .
+\]
+The latent is 48 times smaller.
 \item (ii) encode, (iv) pick $t$ and $\boldsymbol\varepsilon$, (i) add noise, (iii) compute the loss.
-\item Denoiser: 1000 times. Decoder: once, at the end. Encoder: zero times (sampling starts from noise, not from an image).
-\item The noisy latent $\mathbf{z}_t = \sqrt{\bar\alpha_t}\,\mathbf{z}_0 + \sqrt{1-\bar\alpha_t}\,\boldsymbol\varepsilon$, where $\mathbf{z}_0 = E(\mathbf{x})$. Not the pixels.
+\item Denoiser: 1000 times (once per reverse step). Decoder: once, at the end. Encoder: zero times (sampling starts from noise, not from an image).
+\item The noisy latent, built with the closed form on the encoder's code:
+\[
+\mathbf{z}_t = \sqrt{\bar\alpha_t}\,\mathbf{z}_0 + \sqrt{1-\bar\alpha_t}\,\boldsymbol\varepsilon, \qquad \mathbf{z}_0 = E(\mathbf{x}).
+\]
+Not the pixels.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
 
-One sample still needs $T$ network calls; latent diffusion does not change that. What it changes is the size of what the network looks at in each call: 4,096 numbers instead of 196,608. That is the second of the two costs on the ``Why the chain leaves pixel space'' slide. (The first cost, the long chain, is what consistency models and flow matching attack.)
+\textit{Ideas used.} An \emph{autoencoder} is a pair of networks. The \emph{encoder} $E$ squeezes an image into a smaller code. The \emph{decoder} $D$ turns the code back into an image, with $D(E(\mathbf{x})) \approx \mathbf{x}$. A good code keeps what matters for how the image looks and drops fine pixel detail that the decoder can fill back in. The code still has a spatial layout ($32\times 32$ positions), so it is like a small, thick image.
 
-Training: encode the image to $\mathbf{z}_0$, then do Week 5 exactly, with $\mathbf{z}$ in place of $\mathbf{x}$. Same closed form, same noise loss, same reverse mean, same $L = \sigma I$. ``Only the alphabet of the vector has changed.''
+\textit{Why this saves work.} One sample still needs $T$ network calls; latent diffusion does not change that. What it changes is the size of what the network looks at in each call: 4,096 numbers instead of 196,608. Smaller inputs mean much cheaper calls. That is the second of the two costs on the ``Why the chain leaves pixel space'' slide. (The first cost, the long chain, is what consistency models and flow matching attack.)
 
-Sampling: start from $\mathbf{z}_T \sim \mathcal{N}(\mathbf{0}, I)$, denoise $T$ times in latent space, and decode once with $D$ to get the image.
+\textit{Training.} Encode the image to $\mathbf{z}_0$, then do Week 5 exactly, with $\mathbf{z}$ in place of $\mathbf{x}$. Same closed form, same noise loss, same reverse mean, same $L = \sigma I$. ``Only the alphabet of the vector has changed.''
+
+\textit{Sampling.} Start from $\mathbf{z}_T \sim \mathcal{N}(\mathbf{0}, I)$, denoise $T$ times in latent space, and decode once with $D$ to get the image.
 
 \subsection*{Question 28: Three latents and one caption}
-
-\textit{Tests the ``Two latents, and how a caption enters'' slide: keep the codes apart, and know what cross-attention uses.}
 
 \begin{enumerate}[label=(\alph*)]
 \item Match each object to its description.
@@ -1306,31 +1540,47 @@ Sampling: start from $\mathbf{z}_T \sim \mathcal{N}(\mathbf{0}, I)$, denoise $T$
 
 \textbf{Explanation.}\par\nopagebreak
 
-The word ``latent'' is used for three different things, and exam questions like to mix them up. The autoencoder in latent diffusion is not trained with the VAE bound; it is trained to rebuild images well and look right to humans. Noise is then added to its code by the Week 5 forward process.
+\textit{Three ``latents''.} The word is used for three different things, and exam questions like to mix them up.
+\begin{itemize}[leftmargin=1.2em]
+\item The Week 3 VAE latent is a random Gaussian code, trained with an ELBO so that you can sample it directly.
+\item The latent-diffusion autoencoder is not trained with the VAE bound. It is trained to rebuild images well (\emph{reconstruction loss}) and to make them look right to people (\emph{perceptual loss}, which compares images by features a vision network sees, not pixel by pixel). Its code $\mathbf{z}_0$ is not meant to be sampled directly.
+\item $\mathbf{z}_t$ is that code after the Week 5 forward process added noise to it.
+\end{itemize}
+Because the code $\mathbf{z}_0$ cannot be sampled directly, a second model is needed to generate new codes. That model is the diffusion prior. So the diffusion part is the generator, and the autoencoder is just a compressor.
 
-Cross-attention lets each spot in the latent image ``ask'' (query) the caption which words matter for it. The words supply the ``answers'' (keys and values). This is a change inside the one denoiser. Sampling is still one chain in latent space and one decode.
+\textit{How a caption gets in.} A text encoder (CLIP or T5) turns the caption into a list of vectors, one per word piece (\emph{tokens}). \emph{Cross-attention} lets each position in the latent image ask a question (the \emph{query}). Each token offers a label to match against (the \emph{key}) and some content to hand over (the \emph{value}). A position takes more content from the tokens whose keys match its query best. For example, the part of the latent that will become a dog can draw on the token for ``dog''. All of this happens inside the one denoiser. Sampling is still one chain in latent space, then one decode.
 
 \subsection*{Question 29: Guidance as a push}
-
-\textit{Tests the same skill as Notes Problem 9 and Slide Q5: compute the guided noise, and understand it as extrapolation.}
 
 At one sampling step, the denoiser gives $\boldsymbol\varepsilon_c = \begin{pmatrix}1/2\\-1\end{pmatrix}$ with the caption and $\boldsymbol\varepsilon_\varnothing = \begin{pmatrix}1/4\\1/2\end{pmatrix}$ with the empty caption.
 \begin{enumerate}[label=(\alph*)]
 \item Compute $\tilde{\boldsymbol\varepsilon}$ for $w = 2$.
-\item Rewrite the formula as $\boldsymbol\varepsilon_c + w(\ \cdot\ )$, and compute it again that way.
+\item Show that the formula can be rewritten as $\boldsymbol\varepsilon_c + w(\boldsymbol\varepsilon_c - \boldsymbol\varepsilon_\varnothing)$, and compute it again that way.
 \item What is $\tilde{\boldsymbol\varepsilon}$ at $w = 0$? At $w = -1$?
 \item As $w$ grows, what usually happens to prompt adherence and to diversity?
 \end{enumerate}
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item $\tilde{\boldsymbol\varepsilon} = 3\boldsymbol\varepsilon_c - 2\boldsymbol\varepsilon_\varnothing = \begin{pmatrix}3/2 - 1/2\\-3 - 1\end{pmatrix} = \begin{pmatrix}1\\-4\end{pmatrix}$.
-\item $\tilde{\boldsymbol\varepsilon} = \boldsymbol\varepsilon_c + w(\boldsymbol\varepsilon_c - \boldsymbol\varepsilon_\varnothing) = \begin{pmatrix}1/2\\-1\end{pmatrix} + 2\begin{pmatrix}1/4\\-3/2\end{pmatrix} = \begin{pmatrix}1\\-4\end{pmatrix}$.
-\item $w = 0$: $\boldsymbol\varepsilon_c$ (plain conditional). $w = -1$: $\boldsymbol\varepsilon_\varnothing$ (plain unconditional).
+\item Formula: $\tilde{\boldsymbol\varepsilon} = (1+w)\,\boldsymbol\varepsilon_c - w\,\boldsymbol\varepsilon_\varnothing$. With $w = 2$:
+\[
+\tilde{\boldsymbol\varepsilon} = 3\begin{pmatrix}1/2\\-1\end{pmatrix} - 2\begin{pmatrix}1/4\\1/2\end{pmatrix} = \begin{pmatrix}3/2 - 1/2\\-3 - 1\end{pmatrix} = \begin{pmatrix}1\\-4\end{pmatrix}.
+\]
+\item Derivation:
+\[
+(1+w)\,\boldsymbol\varepsilon_c - w\,\boldsymbol\varepsilon_\varnothing = \boldsymbol\varepsilon_c + w\,\boldsymbol\varepsilon_c - w\,\boldsymbol\varepsilon_\varnothing = \boldsymbol\varepsilon_c + w\,(\boldsymbol\varepsilon_c - \boldsymbol\varepsilon_\varnothing).
+\]
+Plug in:
+\[
+\begin{pmatrix}1/2\\-1\end{pmatrix} + 2\begin{pmatrix}1/2 - 1/4\\-1 - 1/2\end{pmatrix} = \begin{pmatrix}1/2\\-1\end{pmatrix} + 2\begin{pmatrix}1/4\\-3/2\end{pmatrix} = \begin{pmatrix}1\\-4\end{pmatrix}.
+\]
+\item $w = 0$: $(1+0)\boldsymbol\varepsilon_c - 0 = \boldsymbol\varepsilon_c = \begin{pmatrix}1/2\\-1\end{pmatrix}$. $w = -1$: $0\cdot\boldsymbol\varepsilon_c + \boldsymbol\varepsilon_\varnothing = \boldsymbol\varepsilon_\varnothing = \begin{pmatrix}1/4\\1/2\end{pmatrix}$.
 \item Adherence usually goes up. Diversity usually goes down.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
+
+\textit{Ideas used.} A \emph{conditional} prediction uses the caption: ``what noise is in this image, if it is supposed to be a dog?''. An \emph{unconditional} prediction ignores the caption: ``what noise is in this image, if it could be anything?''. Their difference is what the caption adds.
 
 \textbf{Formula 22: classifier-free guidance.}
 \[
@@ -1349,17 +1599,15 @@ $\tilde{\boldsymbol\varepsilon}$ & The guided noise guess that is used in Formul
 \bottomrule
 \end{tabular}
 
-\textit{What it says.} Find the direction the caption pushes. Then go further along it than the caption alone would. It is extrapolation: you step past $\boldsymbol\varepsilon_c$, away from $\boldsymbol\varepsilon_\varnothing$.
+\textit{What it says.} Find the direction the caption pushes. Then go further along it than the caption alone would. It is \emph{extrapolation}: you step past $\boldsymbol\varepsilon_c$, on the far side from $\boldsymbol\varepsilon_\varnothing$.
 
 \textit{When it holds.} When one denoiser was trained both with captions and with the caption sometimes dropped (replaced by $\varnothing$). Then it can produce both guesses.
 
 \textit{Special values.} $w = 0$: no guidance, just the conditional model. $w = -1$: only the unconditional model. Large $w$: strong push toward the caption, less variety.
 
-The second form in (b) is the one to remember. It shows that guidance only uses the difference between the two guesses.
+\textit{Why diversity falls as $w$ grows.} The push exaggerates whatever makes an image fit the caption ``more''. Samples are pulled toward the most typical, most caption-like images. They match the prompt better, but they become more alike.
 
 \subsection*{Question 30: Working backwards with guidance}
-
-\textit{Tests the deeper points on the guidance slide: what is trained, why it is ``classifier-free'', and what kind of number $w$ is.}
 
 \begin{enumerate}[label=(\alph*)]
 \item With $w = 1$, the guided noise is $\tilde{\boldsymbol\varepsilon} = \begin{pmatrix}3/5\\-1\end{pmatrix}$ and $\boldsymbol\varepsilon_c = \begin{pmatrix}2/5\\-1/5\end{pmatrix}$. Find $\boldsymbol\varepsilon_\varnothing$.
@@ -1370,23 +1618,28 @@ The second form in (b) is the one to remember. It shows that guidance only uses 
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item $\tilde{\boldsymbol\varepsilon} = 2\boldsymbol\varepsilon_c - \boldsymbol\varepsilon_\varnothing$, so $\boldsymbol\varepsilon_\varnothing = 2\boldsymbol\varepsilon_c - \tilde{\boldsymbol\varepsilon} = \begin{pmatrix}4/5 - 3/5\\-2/5 + 1\end{pmatrix} = \begin{pmatrix}1/5\\3/5\end{pmatrix}$.
-\item A separate classifier $p(y \mid \mathbf{x}_t)$ trained on noisy images at every noise level, whose gradient is added to the score.
+\item Formula 22 with $w = 1$, solved for the unknown:
+\[
+\tilde{\boldsymbol\varepsilon} = 2\boldsymbol\varepsilon_c - \boldsymbol\varepsilon_\varnothing
+\quad\Longrightarrow\quad
+\boldsymbol\varepsilon_\varnothing = 2\boldsymbol\varepsilon_c - \tilde{\boldsymbol\varepsilon} = \begin{pmatrix}4/5 - 3/5\\-2/5 + 1\end{pmatrix} = \begin{pmatrix}1/5\\3/5\end{pmatrix}.
+\]
+\item A separate classifier $p(y \mid \mathbf{x}_t)$ trained on noisy images at every noise level. Its gradient $\nabla_{\mathbf{x}_t}\log p(y \mid \mathbf{x}_t)$ is added to the score.
 \item No. It is a sampling-time scale, like BigGAN truncation.
 \item No. The model has no way to make the unconditional guess $\boldsymbol\varepsilon_\varnothing$.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
 
-For (a), solve Formula 22 for the unknown, just as Question 2 solved Formula 1. With $w = 1$, $\tilde{\boldsymbol\varepsilon} = 2\boldsymbol\varepsilon_c - \boldsymbol\varepsilon_\varnothing$. Move terms around.
+\textit{Classifier guidance.} A classifier answers ``how likely is it that this image is a dog?''. Its gradient in $\mathbf{x}_t$ says which way to nudge the pixels to make the image look more like a dog. Adding this to the score steers sampling toward the class. The catch: the classifier must work on noisy images at every noise level, so it is an extra network that must be trained specially.
 
-Classifier guidance adds $\nabla_{\mathbf{x}_t}\log p(y \mid \mathbf{x}_t)$ to the score. That needs an extra network that can recognise classes even in very noisy images. Classifier-free guidance gets a similar push from the difference of two guesses by the same denoiser. The price is training with the caption dropped some of the time. The scale $w$ does not appear in the training loss; you pick it when you sample, trading variety for adherence.
+\textit{Classifier-free guidance.} It gets a similar push from the difference of two guesses by the same denoiser. No extra network is needed. The price is training with the caption dropped some of the time, so that the denoiser learns both guesses. That is also why (d) is ``no''.
+
+\textit{What kind of number $w$ is.} $w$ does not appear in the training loss and does not change what the model has learned. You pick it when you sample, trading variety for adherence. BigGAN truncation is the same kind of knob: at sampling time, it limits how far the GAN's input noise can stray from the centre, which also trades variety for quality.
 % ============================================================
 \section{Part I: Consistency, flow matching, and comparing methods}
 
 \subsection*{Question 31: Checking self-consistency}
-
-\textit{Tests the same skill as the consistency slide (slide 32): every point on one path must map to the same clean start.}
 
 From Question 4, one path from $x_0 = 4$ passes through $x_1 = \tfrac{13}{5}$ (at $t=1$) and $x_2 = 2$ (at $t=2$).
 \begin{enumerate}[label=(\alph*)]
@@ -1398,13 +1651,15 @@ From Question 4, one path from $x_0 = 4$ passes through $x_1 = \tfrac{13}{5}$ (a
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item Both should be $4$.
-\item Self-consistency: $f_\theta(x_t, t) = f_\theta(x_{t'}, t')$ for points on the same path. Here $4.0 \ne 3.6$.
+\item Both should be the origin of the path: $f_\theta\!\left(\tfrac{13}{5}, 1\right) = f_\theta(2, 2) = 4$.
+\item Self-consistency, $f_\theta(x_t, t) = f_\theta(x_{t'}, t')$ for two points on the same path. Here $f_\theta(x_1, 1) = 4.0 \ne 3.6 = f_\theta(x_2, 2)$.
 \item One call, $f_\theta(\mathbf{x}_T, T)$. DDPM needs 1000.
 \item No. It is a fast sampler, not a likelihood model.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
+
+\textit{Ideas used.} DDPM walks back from noise one small step at a time, which is slow. A consistency model tries to skip the walk: from any point on a path, jump straight to where that path started. If it can do that, one call from pure noise gives a finished sample.
 
 \textbf{Formula 23: self-consistency.}
 \[
@@ -1426,27 +1681,47 @@ $\mathbf{x}_t$, $\mathbf{x}_{t'}$ & Two points on the same path, at times $t$ an
 
 \textit{Special values.} If $t = t'$ it is trivially true. The useful case is $t = T$: one call from pure noise gives a clean sample.
 
-The model in (b) disagrees with itself: it thinks the two points come from different origins. Training pushes these two outputs together. The payoff is speed: one or a few calls instead of $T$.
+The model in (b) disagrees with itself: it acts as if the two points came from different origins. Training pushes these two outputs together. The payoff is speed: one or a few calls instead of $T$. A few calls (jump to a clean guess, add some noise back, jump again) usually give better quality than one.
+
+For (d): the model learns a map from noise to images. A map like this tells you how to make samples, but not how likely a given image is. To get a likelihood you would need something like an exact density (a flow) or a bound (DDPM).
 
 \subsection*{Question 32: A straight path that does not start at zero}
-
-\textit{Tests the same skill as Notes Problem 10, without the lecture's shortcut $\mathbf{n} = \mathbf{0}$.}
 
 A flow-matching path goes from noise $\mathbf{n} = \begin{pmatrix}1\\-1\end{pmatrix}$ to data $\mathbf{x}_0 = \begin{pmatrix}3\\1\end{pmatrix}$.
 \begin{enumerate}[label=(\alph*)]
 \item Find the position at $t = \tfrac34$ and the velocity.
-\item You are told only $\mathbf{x}_{3/4} = \begin{pmatrix}5/2\\1/2\end{pmatrix}$ and the velocity. Recover the data point.
+\item You are told only $\mathbf{x}_{3/4} = \begin{pmatrix}5/2\\1/2\end{pmatrix}$ and the velocity. Derive a formula for the data point, then use it.
 \item Start at $\mathbf{x}_{1/2}$. Take one Euler step of size $\tfrac14$ with the perfect velocity. Where do you land? Why is the step exact?
 \end{enumerate}
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item $\mathbf{x}_{3/4} = \tfrac14\begin{pmatrix}1\\-1\end{pmatrix} + \tfrac34\begin{pmatrix}3\\1\end{pmatrix} = \begin{pmatrix}5/2\\1/2\end{pmatrix}$. Velocity $\mathbf{u} = \mathbf{x}_0 - \mathbf{n} = \begin{pmatrix}2\\2\end{pmatrix}$.
-\item $\mathbf{x}_0 = \mathbf{x}_{3/4} + \tfrac14\mathbf{u} = \begin{pmatrix}3\\1\end{pmatrix}$.
-\item $\mathbf{x}_{1/2} = \begin{pmatrix}2\\0\end{pmatrix}$. One step: $\begin{pmatrix}2\\0\end{pmatrix} + \tfrac14\begin{pmatrix}2\\2\end{pmatrix} = \begin{pmatrix}5/2\\1/2\end{pmatrix} = \mathbf{x}_{3/4}$. It is exact because the velocity is the same everywhere on a straight path.
+\item Formulas: $\mathbf{x}_t = (1-t)\,\mathbf{n} + t\,\mathbf{x}_0$ and $\mathbf{u}_t = \mathbf{x}_0 - \mathbf{n}$.
+\[
+\mathbf{x}_{3/4} = \tfrac14\begin{pmatrix}1\\-1\end{pmatrix} + \tfrac34\begin{pmatrix}3\\1\end{pmatrix} = \begin{pmatrix}1/4 + 9/4\\ -1/4 + 3/4\end{pmatrix} = \begin{pmatrix}5/2\\1/2\end{pmatrix}, \qquad
+\mathbf{u} = \begin{pmatrix}3 - 1\\1 + 1\end{pmatrix} = \begin{pmatrix}2\\2\end{pmatrix}.
+\]
+\item Derivation:
+\begin{align*}
+\mathbf{u} = \mathbf{x}_0 - \mathbf{n} \ &\Longrightarrow\ \mathbf{n} = \mathbf{x}_0 - \mathbf{u}, \\
+\mathbf{x}_t = (1-t)(\mathbf{x}_0 - \mathbf{u}) + t\,\mathbf{x}_0 &= \mathbf{x}_0 - (1-t)\,\mathbf{u} && \text{(the } \mathbf{x}_0 \text{ terms add to } 1\cdot\mathbf{x}_0\text{)}\\
+\Longrightarrow\quad \mathbf{x}_0 &= \mathbf{x}_t + (1-t)\,\mathbf{u} .
+\end{align*}
+Plug in $t = \tfrac34$:
+\[
+\mathbf{x}_0 = \begin{pmatrix}5/2\\1/2\end{pmatrix} + \tfrac14\begin{pmatrix}2\\2\end{pmatrix} = \begin{pmatrix}3\\1\end{pmatrix}.
+\]
+\item Formulas: $\mathbf{x}_{1/2} = \tfrac12\mathbf{n} + \tfrac12\mathbf{x}_0$, Euler step $\mathbf{x}_{t + h} \approx \mathbf{x}_t + h\,\mathbf{u}$.
+\[
+\mathbf{x}_{1/2} = \tfrac12\begin{pmatrix}1\\-1\end{pmatrix} + \tfrac12\begin{pmatrix}3\\1\end{pmatrix} = \begin{pmatrix}2\\0\end{pmatrix}, \qquad
+\mathbf{x}_{1/2} + \tfrac14\mathbf{u} = \begin{pmatrix}2\\0\end{pmatrix} + \tfrac14\begin{pmatrix}2\\2\end{pmatrix} = \begin{pmatrix}5/2\\1/2\end{pmatrix} = \mathbf{x}_{3/4}.
+\]
+It is exact because the velocity is the same everywhere on a straight path.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
+
+\textit{Ideas used.} A \emph{velocity} says which way a point moves and how fast. An \emph{ODE} (ordinary differential equation) such as $d\mathbf{x} = \mathbf{v}(\mathbf{x}, t)\,dt$ says ``at every moment, move in the direction of the velocity''. Unlike an SDE, it has no random kick. To follow an ODE on a computer, use \emph{Euler's method}: take the current velocity, move a small time $h$ in that direction, look up the new velocity, repeat. Euler's method assumes the velocity does not change during the step. When the velocity does change, it makes a small error. When it does not change, it makes none.
 
 \textbf{Formula 24: the straight flow-matching path.}
 \[
@@ -1470,13 +1745,11 @@ $\mathbf{v}_\theta$ & The network's guess of the velocity. \\
 
 \textit{When it holds.} For this straight conditional path, as in Lipman et al. Other paths give other velocities.
 
-\textit{Special values.} $t = 0$: $\mathbf{x}_0$-weight is 0, you are at the noise. $t = 1$: you are at the data. The velocity does not depend on $t$, because the path is straight.
+\textit{Special values.} $t = 0$: you are at the noise. $t = 1$: you are at the data. The velocity does not depend on $t$, because the path is straight.
 
-For (b): the point still has a fraction $1 - t = \tfrac14$ of the trip left. The trip's full length is $\mathbf{u}$. So add $\tfrac14\mathbf{u}$. For (c): Euler's method assumes the velocity stays the same during the step. On a straight path it really does, so the step has no error. Like DDPM, the training target has a closed form, so nothing is simulated inside the loss.
+\textit{Reading (b).} The point has a fraction $1 - t = \tfrac14$ of the trip left. The whole trip is $\mathbf{u}$. So add $\tfrac14\mathbf{u}$ to finish it. Like DDPM, the training target has a closed form, so nothing is simulated inside the loss.
 
 \subsection*{Question 33: Reading the two clocks}
-
-\textit{Tests Check 7 in the notes: flow-matching time grows toward the data; DDPM time grows toward the noise.}
 
 \begin{enumerate}[label=(\alph*)]
 \item In DDPM with $T = 1000$, is $\mathbf{x}_{900}$ mostly data or mostly noise? In flow matching, is $\mathbf{x}_{0.9}$ mostly data or mostly noise?
@@ -1486,18 +1759,19 @@ For (b): the point still has a fraction $1 - t = \tfrac14$ of the trip left. The
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item DDPM $\mathbf{x}_{900}$: mostly noise. Flow matching $\mathbf{x}_{0.9}$: mostly data (90\% data, 10\% noise).
-\item $x_{0.9} = 0.1\cdot 0 + 0.9\cdot 4 = 3.6$.
+\item DDPM $\mathbf{x}_{900}$: mostly noise (900 of 1000 noising steps done). Flow matching $\mathbf{x}_{0.9}$: mostly data (weights $0.1$ on noise and $0.9$ on data).
+\item Formula: $x_t = (1-t)\,n + t\,x_0$.
+\[
+x_{0.9} = 0.1\cdot 0 + 0.9\cdot 4 = 3.6 .
+\]
 \item The clock is backwards. In flow matching, noise lives at $t = 0$. Sampling should start at $t = 0$ and integrate up to $t = 1$.
 \end{enumerate}
 
 \textbf{Explanation.}\par\nopagebreak
 
-The two methods use the letter $t$ in opposite ways. In DDPM the index counts forward noising steps, so larger $t$ means noisier. In Lipman et al., $t$ measures progress from noise to data, so larger $t$ means cleaner. Before using any formula, ask: ``which end is noise?''
+The two methods use the letter $t$ in opposite ways. In DDPM the index counts forward noising steps, so larger $t$ means noisier. In Lipman et al., $t$ measures progress from noise to data, so larger $t$ means cleaner. Before using any formula, ask: ``which end is noise?'' In (c) the student's network learned arrows that point from noise toward data along increasing $t$. Starting at the data end and going the other way follows those arrows backwards, so it walks away from the data.
 
 \subsection*{Question 34: Converting between outputs}
-
-\textit{Tests the ``What each method asks the network to output'' table: know each target, and know when targets can be converted.}
 
 At $t = 2$ of our schedule, a DDPM network sees $x_2 = 2$ and predicts $\varepsilon_\theta = -\tfrac12$.
 \begin{enumerate}[label=(\alph*)]
@@ -1509,8 +1783,8 @@ At $t = 2$ of our schedule, a DDPM network sees $x_2 = 2$ and predicts $\varepsi
 
 \textbf{Answer.}\par\nopagebreak
 \begin{enumerate}[label=(\alph*)]
-\item Score $= -\dfrac{-1/2}{4/5} = \dfrac58$.
-\item $\hat x_0 = 4$ (Question 15).
+\item Formula 20: score $= -\dfrac{\varepsilon_\theta}{\sqrt{1-\bar\alpha_2}} = -\dfrac{-1/2}{4/5} = \dfrac58$.
+\item Formula 12: $\hat x_0 = \dfrac{x_2 - \sqrt{1-\bar\alpha_2}\,\varepsilon_\theta}{\sqrt{\bar\alpha_2}} = \dfrac{2 - \tfrac45\left(-\tfrac12\right)}{3/5} = 4$.
 \item No. You must first fix which path and which time scale you are on. Noise, score, origin, and velocity only convert once the path is fixed.
 \item
 \begin{tabular}[t]{@{}ll@{}}
@@ -1524,11 +1798,9 @@ Latent diffusion & noise, in $\mathbf{z}$-space \\
 
 \textbf{Explanation.}\par\nopagebreak
 
-On the DDPM path, Formula 20 turns noise into score, and Formula 12 turns noise into a clean guess. Both use $\bar\alpha_t$, which belongs to the DDPM path. A flow-matching velocity belongs to a different path with a different clock. Without fixing that path you have no formula to convert. All of these methods share one idea: the training target has a closed form, so the forward process is never simulated inside the loss. But the targets are different things.
+On the DDPM path, Formula 20 turns noise into score, and Formula 12 turns noise into a clean guess. Both use $\bar\alpha_t$, which belongs to the DDPM path. A flow-matching velocity belongs to a different path with a different clock. Without fixing that path, there is no formula to convert. All of these methods share one idea: the training target has a closed form, so the forward process is never simulated inside the loss. But the targets are different things, and each method's sampler is built around its own target.
 
 \subsection*{Question 35: VAE versus flow versus diffusion}
-
-\textit{Tests the comparison the syllabus flags for the final exam.}
 
 Fill in the table. Then answer: which of the three gives an exact likelihood?
 
@@ -1556,14 +1828,18 @@ Only the normalizing flow gives an exact likelihood.
 
 \textbf{Explanation.}\par\nopagebreak
 
-A VAE has one hidden code and trains a lower bound. A flow is an invertible map, so you can compute the exact density by the change-of-variables rule (Week 8). Diffusion is also a latent-variable model, but its ``latent'' is the whole noisy path. It trains a lower bound with the weights removed (Question 17). So diffusion's training number is neither an exact likelihood nor a true bound until the weights are put back.
+\textit{VAE.} One hidden code. Many codes could explain one image, and the exact likelihood would need a sum over all of them, which is too hard. So it trains a lower bound, the ELBO.
+
+\textit{Normalizing flow.} An \emph{invertible} map can be run both ways: noise to image and image back to noise, with no information lost. Because every image has exactly one matching noise, its density can be computed exactly from the noise density and how much the map stretches or squeezes space there (the change-of-variables rule, Week 8).
+
+\textit{Diffusion.} Also a latent-variable model, but its ``latent'' is the whole noisy path. Like a VAE, it has a lower bound (Question 18). It then trains that bound with the per-step weights removed (Question 17). So its training number is neither an exact likelihood nor a true bound until the weights are put back.
 
 % ============================================================
 \section{Part J: Checks that lose marks}
 
 \subsection*{Question 36: True or false, with a fix}
 
-\textit{Tests the seven ``checks that lose marks'' in Notes \S26, plus nearby traps from this sheet. For each false statement, write the correct version.}
+For each statement, say true or false. For each false statement, write the correct version.
 
 \begin{enumerate}[label=(\arabic*)]
 \item In the basic DDPM, the network learns the noise schedule $\beta_t$.
@@ -1607,7 +1883,7 @@ A VAE has one hidden code and trains a lower bound. A flow is an invertible map,
 
 \textbf{Explanation.}\par\nopagebreak
 
-Each line points back to one question on this sheet: (1) Question 3; (2), (3) Question 17; (4) Question 24; (5) Question 6; (6) Question 8; (7) Question 27; (8) Question 33; (10) Question 12; (11) Question 16; (12) Question 15; (13) Question 29; (14) Question 31. If any of these felt shaky, redo that question.
+Each line points back to one question on this sheet, where the idea is explained in full: (1), (9) Question 3; (2), (3) Question 17; (4) Question 24; (5) Question 6; (6) Question 8; (7) Question 27; (8) Question 33; (10) Question 12; (11) Question 16; (12) Question 15; (13) Question 29; (14) Question 31. If any of these felt shaky, redo that question.
 % ============================================================
 
 
